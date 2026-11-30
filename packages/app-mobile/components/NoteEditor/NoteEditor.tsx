@@ -78,8 +78,9 @@ interface Props {
 	onLoadEnd?: ()=> void;
 }
 
-function fontFamilyFromSettings() {
+function fontFamilyFromSettings(themeId: number) {
 	const font = editorFont(Setting.value('style.editor.fontFamily') as number);
+	if (!font && themeStyle(themeId).appFontFamily) return `"${themeStyle(themeId).appFontFamily}", serif`;
 	return font ? `${font}, sans-serif` : 'sans-serif';
 }
 
@@ -100,7 +101,7 @@ function editorTheme(themeId: number) {
 		// parent font size).
 		fontSizeUnits: 'em',
 		fontSize: estimatedFontSizeInEm,
-		fontFamily: fontFamilyFromSettings(),
+		fontFamily: fontFamilyFromSettings(themeId),
 
 		// Avoid adding extra padding on iOS:
 		// When the keyboard is open, iOS adds its own padding to the bottom of the note editor.

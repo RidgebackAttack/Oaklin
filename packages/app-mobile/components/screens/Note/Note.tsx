@@ -101,6 +101,7 @@ import TextWrapCalculator from '../Notes/TextWrapCalculator';
 import SearchEngine from '@joplin/lib/services/search/SearchEngine';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
 import { MenuOptionStyle, MenuOptionButton } from '../../BottomDrawerMenu';
+import { pinnedNoteIds, setNotePinned } from '../../../utils/oaklin/pinnedNotes';
 
 const emptyArray: never[] = [];
 
@@ -210,6 +211,19 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	private refreshResource: (resource: ResourceEntity, noteBody?: string)=> Promise<void>;
 	private selection: SelectionRange;
 	private menuOptionsCache_: Record<string, MenuOption[]>;
+	private oaklinPinned_ = false;
+	private oaklinPinnedNoteId_ = '';
+
+	private oaklinRefreshPinned_(noteId: string) {
+		this.oaklinPinnedNoteId_ = noteId;
+		this.oaklinPinned_ = false;
+		void pinnedNoteIds().then(ids => {
+			if (this.oaklinPinnedNoteId_ !== noteId || !ids.has(noteId)) return;
+			this.oaklinPinned_ = true;
+			this.menuOptionsCache_ = {};
+			this.forceUpdate();
+		});
+	}
 	private focusUpdateIID_: ReturnType<typeof setTimeout> | null;
 	private folderPickerOptions_: FolderPickerOptions;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dialogbox is the react-native-dialogbox ref; the library ships no types
@@ -596,7 +610,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			marginLeft: theme.marginLeft,
 			marginRight: theme.marginRight,
 			borderBottomColor: theme.dividerColor,
-			borderBottomWidth: 1,
+			borderBottomWidth: theme.oaklinMaterial3 ? 0 : 1,
 		};
 
 		styles.titleTextInput = {
@@ -605,7 +619,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			paddingLeft: 0,
 			color: theme.color,
 			fontWeight: 'bold',
-			fontSize: theme.fontSize,
+			fontSize: theme.oaklinMaterial3 ? 22 : theme.fontSize,
+			fontFamily: theme.appFontFamily,
 			paddingTop: theme.marginTop,
 			paddingBottom: theme.marginBottom,
 		};
@@ -1635,7 +1650,9 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 
 		const pluginCommands = pluginUtils.commandNamesFromViews(this.props.plugins, 'noteToolbar');
 
-		const cacheKey = md5([isTodo, isSaved, pluginCommands.join(','), readOnly, this.state.mode, isCodeView, note.is_locked, this.props.noteLockSessionUnlocked, !!this.state.noteLockKey, this.state.noteLockUndecryptable, this.props.noteLockMigrationRunning].join('_'));
+		if (note?.id && note.id !== this.oaklinPinnedNoteId_) this.oaklinRefreshPinned_(note.id);
+
+		const cacheKey = md5([this.oaklinPinned_, isTodo, isSaved, pluginCommands.join(','), readOnly, this.state.mode, isCodeView, note.is_locked, this.props.noteLockSessionUnlocked, !!this.state.noteLockKey, this.state.noteLockUndecryptable, this.props.noteLockMigrationRunning].join('_'));
 		if (!this.menuOptionsCache_) this.menuOptionsCache_ = {};
 
 		if (this.menuOptionsCache_[cacheKey]) return this.menuOptionsCache_[cacheKey];
@@ -1816,6 +1833,20 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		}
 
 		output.push({ isDivider: true });
+
+		if (isSaved && !isDeleted) {
+			output.push({
+				title: this.oaklinPinned_ ? 'Nicht mehr anheften' : 'Anheften',
+				icon: this.oaklinPinned_ ? 'material pin-off-outline' : 'material pin-outline',
+				onPress: async () => {
+					const pinned = !this.oaklinPinned_;
+					await setNotePinned(note.id, pinned);
+					this.oaklinPinned_ = pinned;
+					this.menuOptionsCache_ = {};
+					this.forceUpdate();
+				},
+			});
+		}
 
 		output.push({
 			title: _('Properties'),

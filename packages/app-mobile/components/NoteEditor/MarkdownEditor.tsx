@@ -20,6 +20,7 @@ function useCss(themeId: number): string {
 		const theme = themeStyle(themeId);
 		const themeVariableCss = themeToCss(theme);
 		return `
+			${theme.appFontFaceCss ?? ''}
 			${themeVariableCss}
 
 			:root {

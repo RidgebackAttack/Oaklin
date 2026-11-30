@@ -1,5 +1,5 @@
 import { Theme, ThemeAppearance } from './type';
-import { oakTrailsNightNoteCss } from './oakTrailsNoteCss';
+import { oakTrailsFontFaceCss, oakTrailsNightNoteCss } from './oakTrailsNoteCss';
 
 // Oaklin: night variant of the OakTrails theme (dark forest green, sage accents)
 const theme: Theme = {
@@ -68,6 +68,7 @@ const theme: Theme = {
 	sideMenuBoldItems: true,
 	selectionAccentColor: '#8dae8f',
 	appFontFamily: 'Tinos',
+	appFontFaceCss: oakTrailsFontFaceCss,
 	noteCustomCss: oakTrailsNightNoteCss,
 	oaklinMaterial3: true,
 };

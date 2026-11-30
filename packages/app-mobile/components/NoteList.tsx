@@ -13,6 +13,7 @@ import Folder from '@joplin/lib/models/Folder';
 import { _ } from '@joplin/lib/locale';
 import NoteItem from './NoteItem';
 import { themeStyle } from './global-style';
+import { onPinnedNotesChanged, pinnedNoteIds } from '../utils/oaklin/pinnedNotes';
 
 interface NoteListProps {
 	themeId: number;
@@ -28,6 +29,8 @@ class NoteListComponent extends Component<NoteListProps> {
 	private rootRef_: FlatList;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- StyleSheet.NamedStyles<T> requires T to be the style record being passed; `any` matches the existing pattern in other mobile components
 	private styles_: Record<string, StyleSheet.NamedStyles<any>>;
+	private pinnedIds_ = new Set<string>();
+	private removePinnedListener_: (()=> void)|null = null;
 
 	public constructor(props: NoteListProps) {
 		super(props);
@@ -76,6 +79,33 @@ class NoteListComponent extends Component<NoteListProps> {
 		});
 	}
 
+	private refreshPinned_ = async () => {
+		const ids = await pinnedNoteIds();
+		const changed = ids.size !== this.pinnedIds_.size || [...ids].some(id => !this.pinnedIds_.has(id));
+		this.pinnedIds_ = ids;
+		if (changed) this.forceUpdate();
+	};
+
+	public componentDidMount() {
+		this.removePinnedListener_ = onPinnedNotesChanged(() => void this.refreshPinned_());
+		void this.refreshPinned_();
+	}
+
+	public componentDidUpdate(prevProps: NoteListProps) {
+		if (prevProps.items !== this.props.items) void this.refreshPinned_();
+	}
+
+	public componentWillUnmount() {
+		this.removePinnedListener_?.();
+	}
+
+	private sortedItems_() {
+		if (!this.pinnedIds_.size) return this.props.items;
+		const pinned = this.props.items.filter(note => this.pinnedIds_.has(note.id));
+		if (!pinned.length) return this.props.items;
+		return pinned.concat(this.props.items.filter(note => !this.pinnedIds_.has(note.id)));
+	}
+
 	public UNSAFE_componentWillReceiveProps(newProps: NoteListProps) {
 		// Make sure scroll position is reset when switching from one folder to another or to a tag list.
 		if (this.rootRef_ && newProps.notesSource !== this.props.notesSource) {
@@ -90,8 +120,9 @@ class NoteListComponent extends Component<NoteListProps> {
 			const theme = themeStyle(this.props.themeId);
 			return <FlatList
 				ref={ref => { this.rootRef_ = ref; }}
-				data={this.props.items}
-				renderItem={({ item, index }) => <NoteItem note={item} index={index} />}
+				data={this.sortedItems_()}
+				renderItem={({ item, index }) => <NoteItem note={item} index={index} pinned={this.pinnedIds_.has(item.id)} />}
+				extraData={this.pinnedIds_}
 				keyExtractor={item => item.id}
 				style={theme.oaklinMaterial3 ? { backgroundColor: theme.oddBackgroundColor } : undefined}
 				contentContainerStyle={theme.oaklinMaterial3 ? { paddingTop: 4, paddingBottom: 96 } : undefined}

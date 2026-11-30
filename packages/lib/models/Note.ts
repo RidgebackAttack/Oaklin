@@ -410,6 +410,12 @@ export default class Note extends BaseItem {
 		return Array.isArray(escaped) ? escaped.join(',') : escaped;
 	}
 
+	// Oaklin: start of the body for the note list preview, without loading whole notes
+	public static async bodyExcerpt(noteId: string, length = 400) {
+		const row = await this.db().selectOne('SELECT substr(body, 1, ?) AS excerpt FROM notes WHERE id = ?', [length, noteId]);
+		return row ? (row.excerpt as string) ?? '' : '';
+	}
+
 	public static async loadFolderNoteByField(folderId: string, field: string, value: string | number | boolean) {
 		if (!folderId) throw new Error('folderId is undefined');
 

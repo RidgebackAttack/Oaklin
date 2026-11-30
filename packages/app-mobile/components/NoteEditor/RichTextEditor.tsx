@@ -24,8 +24,9 @@ function useCss(themeId: number, editorCss: string, fontFamilyId: number): strin
 		const theme = themeStyle(themeId);
 		const themeVariableCss = themeToCss(theme);
 		const font = editorFont(fontFamilyId);
-		const fontFamily = font ? `${font === 'monospace' ? font : JSON.stringify(font)}, sans-serif` : 'sans-serif';
+		const fontFamily = font ? `${font === 'monospace' ? font : JSON.stringify(font)}, sans-serif` : (theme.appFontFamily ? `${JSON.stringify(theme.appFontFamily)}, serif` : 'sans-serif');
 		return `
+			${theme.appFontFaceCss ?? ''}
 			${themeVariableCss}
 			${editorCss}
 

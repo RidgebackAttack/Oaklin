@@ -20,7 +20,7 @@ const useStyles = (themeId: number, selected: boolean, enabled: boolean, extraPa
 		const theme = themeStyle(themeId);
 		return StyleSheet.create({
 			icon: {
-				color: theme.color,
+				color: theme.oaklinMaterial3 ? theme.color4 : theme.color,
 				fontSize: iconSize,
 			},
 			button: {
@@ -30,6 +30,7 @@ const useStyles = (themeId: number, selected: boolean, enabled: boolean, extraPa
 				alignItems: 'center',
 				backgroundColor: selected ? theme.backgroundColorHover3 : theme.backgroundColor3,
 				opacity: enabled ? 1 : theme.disabledOpacity,
+				borderRadius: theme.oaklinMaterial3 ? 12 : undefined,
 			},
 		});
 	}, [themeId, selected, enabled, buttonSize, iconSize, extraPadding]);

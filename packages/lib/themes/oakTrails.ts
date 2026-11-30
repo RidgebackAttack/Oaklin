@@ -1,5 +1,5 @@
 import { Theme, ThemeAppearance } from './type';
-import oakTrailsNoteCss from './oakTrailsNoteCss';
+import oakTrailsNoteCss, { oakTrailsFontFaceCss } from './oakTrailsNoteCss';
 
 // Oaklin: colours taken from the OakTrails banner (sage background, forest green, oak brown, sun yellow)
 const theme: Theme = {
@@ -68,6 +68,7 @@ const theme: Theme = {
 	sideMenuBoldItems: true,
 	selectionAccentColor: '#2f5d43',
 	appFontFamily: 'Tinos',
+	appFontFaceCss: oakTrailsFontFaceCss,
 	noteCustomCss: oakTrailsNoteCss,
 	oaklinMaterial3: true,
 };

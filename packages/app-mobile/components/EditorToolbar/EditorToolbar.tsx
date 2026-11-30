@@ -53,6 +53,10 @@ const useStyles = (themeId: number) => {
 			content: {
 				flexGrow: 0,
 				backgroundColor: theme.backgroundColor3,
+				...(theme.oaklinMaterial3 ? {
+					borderTopLeftRadius: 16,
+					borderTopRightRadius: 16,
+				} : {}),
 			},
 			contentContainer: {
 				flexGrow: 1,

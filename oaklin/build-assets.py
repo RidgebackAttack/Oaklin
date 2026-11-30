@@ -57,6 +57,7 @@ def write_ts(path, header, exports):
 write_ts('packages/lib/themes/oakTrailsNoteCss.ts', 'Generated from oaklin/note-style.css plus the Tinos font.', [
     ('oakTrailsNoteCss', fonts + '\n' + day_css, True),
     ('oakTrailsNightNoteCss', fonts + '\n' + night_css, False),
+    ('oakTrailsFontFaceCss', fonts, False),
 ])
 write_ts('packages/app-mobile/components/SideMenuContent/oaklinLogoSvg.ts', 'Generated from the SVG files in oaklin/.', [
     ('oaklinLogoSvg', read('sidebar-logo.svg'), True),

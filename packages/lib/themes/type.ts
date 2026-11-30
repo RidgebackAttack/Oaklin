@@ -80,6 +80,7 @@ export interface Theme {
 	sideMenuBoldItems?: boolean;
 	selectionAccentColor?: string;
 	appFontFamily?: string;
+	appFontFaceCss?: string;
 	noteCustomCss?: string;
 	oaklinMaterial3?: boolean;
 }

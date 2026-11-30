@@ -15,6 +15,8 @@ export default function(theme: Theme) {
 		const value = (theme as unknown as Record<string, unknown>)[name];
 
 		if (typeof value === 'object' && !isColor(value)) continue;
+		// Oaklin: a whole stylesheet, not a CSS value
+		if (name === 'noteCustomCss' || name === 'appFontFaceCss') continue;
 		if (value === undefined || value === null) continue;
 		if (typeof value === 'number' && isNaN(value)) continue;
 

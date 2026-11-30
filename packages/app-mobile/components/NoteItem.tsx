@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { memo, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { connect } from 'react-redux';
 import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo } from 'react-native';
 import Checkbox from './Checkbox';
@@ -20,6 +20,8 @@ import { DialogContext } from './DialogManager';
 import Icon from './Icon';
 import isSyncDisabledConflict from '@joplin/lib/services/noteList/isSyncDisabledConflict';
 import { noteIsLockedInShare } from '@joplin/lib/models/utils/readOnly';
+import { SvgXml } from 'react-native-svg';
+import plainTextExcerpt from '../utils/oaklin/plainTextExcerpt';
 
 interface Props {
 	dispatch: Dispatch;
@@ -29,7 +31,10 @@ interface Props {
 	selectedNoteIds: string[];
 	highlightedWord?: string;
 	index?: number;
+	pinned?: boolean;
 }
+
+const pinnedAcornSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 32"><path d="M3 12 C3 6 23 6 23 12 L23 13 L3 13 Z" fill="#6B4423"/><path d="M13 3 L13 7" stroke="#6B4423" stroke-width="2.5" stroke-linecap="round"/><path d="M5 13 L21 13 C21 22 17 29 13 30 C9 29 5 22 5 13 Z" fill="#A86A35"/></svg>';
 
 const useStyles = (themeId: number, showTopBorder: boolean) => {
 	return useMemo(() => {
@@ -134,6 +139,15 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 			cardContent: {
 				flexShrink: 1,
 			},
+			excerptText: {
+				color: theme.colorFaded,
+				fontSize: theme.fontSizeSmaller,
+				fontFamily: theme.appFontFamily,
+				marginTop: 2,
+			},
+			pinnedIcon: {
+				marginLeft: 6,
+			},
 			dateText: {
 				color: theme.colorFaded,
 				fontSize: theme.fontSizeSmaller,
@@ -232,6 +246,24 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	const showSyncDisabledIcon = isSyncDisabledConflict(note);
 	const showLockIcon = isNoteLockEnabled() && !!note.is_locked;
 
+	const material3 = !!themeStyle(props.themeId).oaklinMaterial3;
+	const showExcerpt = material3 && !showLockIcon && !Number(note.encryption_applied);
+	const [excerpt, setExcerpt] = useState('');
+	useEffect(() => {
+		if (!showExcerpt || !note.id) {
+			setExcerpt('');
+			return () => {};
+		}
+		let cancelled = false;
+		void (async () => {
+			const body = await Note.bodyExcerpt(note.id);
+			if (!cancelled) setExcerpt(plainTextExcerpt(body));
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [note.id, note.updated_time, showExcerpt]);
+
 	const selectionWrapperStyle = isSelected ? styles.selectionWrapperSelected : styles.selectionWrapper;
 
 	const noteTitle = Note.displayTitle(note);
@@ -251,7 +283,7 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	/> : null;
 
 	const titleElement = <Text style={listItemTextStyle}>{displayedNoteTitle}</Text>;
-	const showDate = !!themeStyle(props.themeId).oaklinMaterial3 && !!note.user_updated_time;
+	const showDate = material3 && !!note.user_updated_time;
 
 	const pressableProps = {
 		style: isTodo ? styles.listItemPressableWithCheckbox : styles.listItemPressableWithoutCheckbox,
@@ -272,13 +304,15 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 				beforePressable={todoCheckbox}
 			>
 				<View style={styles.cardContent}>
-					{showSyncDisabledIcon || showLockIcon ? (
+					{showSyncDisabledIcon || showLockIcon || props.pinned ? (
 						<View style={styles.titleRow}>
 							{showSyncDisabledIcon && <Icon name='ionicon cloud-offline-outline' style={styles.syncDisabledIcon} accessibilityLabel={_('Local only')} />}
 							{showLockIcon && <Icon name='fas fa-lock' style={styles.lockIcon} accessibilityLabel={_('Locked')} />}
 							{titleElement}
+							{props.pinned && <SvgXml xml={pinnedAcornSvg} width={12} height={15} style={styles.pinnedIcon} accessibilityLabel={_('Pinned')}/>}
 						</View>
 					) : titleElement}
+					{!!excerpt && <Text style={styles.excerptText} numberOfLines={2}>{excerpt}</Text>}
 					{showDate && <Text style={styles.dateText}>{time.formatMsToLocal(note.user_updated_time)}</Text>}
 				</View>
 			</MultiTouchableOpacity>

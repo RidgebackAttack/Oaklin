@@ -25,6 +25,7 @@ import shim from '@joplin/lib/shim';
 import CommandService from '@joplin/lib/services/CommandService';
 import Icon from '../Icon';
 import Menu from './Menu';
+import SyncIndicator from './SyncIndicator';
 import { MenuOption, MenuOptionStyle } from '../BottomDrawerMenu';
 export { MenuOption, MenuOptionStyle };
 
@@ -89,6 +90,7 @@ interface ScreenHeaderProps {
 	showNoteLockKeyConflictMessage?: boolean;
 
 	themeId: number;
+	syncStarted?: boolean;
 }
 
 interface ScreenHeaderState {
@@ -645,6 +647,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 							style={this.styles().titleText}
 							accessibilityRole='header'
 						>{title}</Text>
+						{this.props.syncStarted && themeStyle(this.props.themeId).oaklinMaterial3 ? <SyncIndicator color={themeStyle(this.props.themeId).color4} /> : null}
 						{hideableAfterTitleComponents}
 					</>
 				);
@@ -757,6 +760,7 @@ const ScreenHeader = connect((state: State) => {
 		selectedFolderId: state.selectedFolderId,
 		notesParentType: state.notesParentType,
 		plugins: state.pluginService.plugins,
+		syncStarted: state.syncStarted,
 	};
 })(ScreenHeaderComponent);
 
