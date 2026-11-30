@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useCallback, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { FolderEntity, FolderIcon, FolderIconType } from '@joplin/lib/services/database/types';
 import { themeStyle } from '../global-style';
 import Folder from '@joplin/lib/models/Folder';
@@ -47,6 +47,20 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 
 			icon: {
 				color: theme.color,
+			},
+			subNotebookAngle: {
+				width: 8,
+				height: 8,
+				marginBottom: 6,
+				marginRight: 4,
+				borderLeftWidth: 1.5,
+				borderBottomWidth: 1.5,
+				borderBottomLeftRadius: 2,
+				borderColor: theme.colorFaded,
+			},
+			iconRow: {
+				flexDirection: 'row',
+				alignItems: 'center',
 			},
 		});
 	}, [props.themeId]);
@@ -106,11 +120,14 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 		toggleState = collapsed ? ToggleState.Collapsed : ToggleState.Expanded;
 	}
 
+	const showAngle = props.depth > 0 && !!themeStyle(props.themeId).oaklinMaterial3;
+	const iconElement = folderIcon ? <SidebarIcon icon={folderIcon} style={textStyle} /> : null;
+
 	const currentProp = { 'aria-current': props.selected };
 	return (
 		<SideMenuItem
 			icon={
-				folderIcon && <SidebarIcon icon={folderIcon} style={textStyle} />
+				showAngle ? <View style={styles.iconRow}><View style={styles.subNotebookAngle} />{iconElement}</View> : iconElement
 			}
 			text={folderTitle}
 			textStyle={textStyle}
@@ -125,7 +142,6 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 			}}
 			toggleState={toggleState}
 			onToggle={onToggle}
-			leftToggle={!!themeStyle(props.themeId).oaklinMaterial3}
 			themeId={props.themeId}
 		/>
 	);
