@@ -71,6 +71,12 @@ const useStyles = ({ themeId, isLeftMenu, menuWidth, menuOpenFraction }: UseStyl
 				flexGrow: 1,
 				flexShrink: 1,
 			},
+			// Oaklin: matches the rounded edge of the side menu while it is open
+			contentOuterWrapperRounded: theme.oaklinMaterial3 && isLeftMenu === !I18nManager.isRTL ? {
+				borderTopLeftRadius: 24,
+				borderBottomLeftRadius: 24,
+				overflow: 'hidden',
+			} : {},
 			menuWrapper: {
 				backgroundColor: theme.backgroundColor,
 				...(theme.oaklinMaterial3 && isLeftMenu === !I18nManager.isRTL ? {
@@ -337,7 +343,7 @@ const SideMenuComponent: React.FC<Props> = props => {
 			{...panResponder.panHandlers}
 		>
 			{menuComponent}
-			<Animated.View style={styles.contentOuterWrapper}>
+			<Animated.View style={[styles.contentOuterWrapper, (open || animating) ? styles.contentOuterWrapperRounded : null]}>
 				{contentComponent}
 				{closeButtonOverlay}
 			</Animated.View>
