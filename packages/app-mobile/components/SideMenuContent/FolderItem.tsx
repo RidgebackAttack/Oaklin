@@ -9,9 +9,6 @@ import { _ } from '@joplin/lib/locale';
 import useOnLongPressProps from '../../utils/hooks/useOnLongPressProps';
 import SideMenuItem, { ToggleState } from './SideMenuItem';
 import SidebarIcon from './SidebarIcon';
-import { SvgXml } from 'react-native-svg';
-
-const subNotebookTreeSvg = (color: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 14h2v8h-2z" fill="${color}"/><path d="M12 2c-2.2 0-3.9 1.4-4.4 3.3C5.9 5.6 4.5 7.1 4.5 9c0 .8.3 1.6.7 2.2-.4.6-.7 1.3-.7 2.1 0 2.1 1.7 3.7 3.8 3.7.9 0 1.7-.3 2.4-.8.4.2.8.3 1.3.3s.9-.1 1.3-.3c.7.5 1.5.8 2.4.8 2.1 0 3.8-1.6 3.8-3.7 0-.8-.3-1.5-.7-2.1.4-.6.7-1.4.7-2.2 0-1.9-1.4-3.4-3.1-3.7C15.9 3.4 14.2 2 12 2z" fill="${color}"/></svg>`;
 
 type FolderEventHandler = (folder: FolderEntity)=> void;
 interface FolderItemProps {
@@ -109,14 +106,11 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 		toggleState = collapsed ? ToggleState.Collapsed : ToggleState.Expanded;
 	}
 
-	const theme = themeStyle(props.themeId);
-	const showTreeIcon = !folderIcon && props.depth > 0 && !!theme.oaklinMaterial3;
-
 	const currentProp = { 'aria-current': props.selected };
 	return (
 		<SideMenuItem
 			icon={
-				showTreeIcon ? <SvgXml xml={subNotebookTreeSvg(theme.color4)} width={16} height={16} /> : folderIcon && <SidebarIcon icon={folderIcon} style={textStyle} />
+				folderIcon && <SidebarIcon icon={folderIcon} style={textStyle} />
 			}
 			text={folderTitle}
 			textStyle={textStyle}
@@ -131,6 +125,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 			}}
 			toggleState={toggleState}
 			onToggle={onToggle}
+			leftToggle={!!themeStyle(props.themeId).oaklinMaterial3}
 			themeId={props.themeId}
 		/>
 	);
