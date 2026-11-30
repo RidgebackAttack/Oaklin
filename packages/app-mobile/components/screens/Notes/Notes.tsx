@@ -43,6 +43,7 @@ interface Props {
 	selectedTagId: string;
 	selectedSmartFilterId: string;
 	notesParentType: string;
+	sideMenuPinned: boolean;
 }
 
 interface State {
@@ -282,7 +283,7 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 		if (!parent) {
 			return (
 				<View style={rootStyle}>
-					<ScreenHeader title={title} showSideMenuButton={true} showBackButton={false} />
+					<ScreenHeader title={title} showSideMenuButton={!this.props.sideMenuPinned} showBackButton={false} />
 				</View>
 			);
 		}
@@ -321,7 +322,7 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 					sortButton_press={this.sortButton_press}
 					folderPickerOptions={this.folderPickerOptions()}
 					showSearchButton={true}
-					showSideMenuButton={true}
+					showSideMenuButton={!this.props.sideMenuPinned}
 				/>
 				<NoteList />
 				{actionButtonComp}
@@ -352,6 +353,7 @@ const NotesScreen = connect((state: AppState) => {
 		themeId: state.settings.theme,
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		notesOrder: stateUtils.notesOrder(state.settings),
+		sideMenuPinned: !!state.settings['oaklin.sideMenuPinned'],
 	};
 })(NotesScreenWrapper);
 

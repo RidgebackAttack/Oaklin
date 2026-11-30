@@ -4,7 +4,7 @@ import { Component } from 'react';
 
 import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
-import { FlatList, Text, StyleSheet, Button, View } from 'react-native';
+import { FlatList, Text, StyleSheet, Button, View, LayoutChangeEvent } from 'react-native';
 import { FolderEntity, NoteEntity } from '@joplin/lib/services/database/types';
 import { AppState } from '../utils/types';
 import getEmptyFolderMessage from '@joplin/lib/components/shared/NoteList/getEmptyFolderMessage';
@@ -14,6 +14,7 @@ import { _ } from '@joplin/lib/locale';
 import NoteItem from './NoteItem';
 import { themeStyle } from './global-style';
 import { onPinnedNotesChanged, pinnedNoteIds } from '../utils/oaklin/pinnedNotes';
+import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
 
 interface NoteListProps {
 	themeId: number;
@@ -23,6 +24,9 @@ interface NoteListProps {
 	folders: FolderEntity[];
 	noteSelectionEnabled?: boolean;
 	selectedFolderId: string|null;
+	notesParentType: string;
+	selectedSmartFilterId: string|null;
+	layout: string;
 }
 
 class NoteListComponent extends Component<NoteListProps> {
@@ -31,6 +35,7 @@ class NoteListComponent extends Component<NoteListProps> {
 	private styles_: Record<string, StyleSheet.NamedStyles<any>>;
 	private pinnedIds_ = new Set<string>();
 	private removePinnedListener_: (()=> void)|null = null;
+	private listWidth_ = 0;
 
 	public constructor(props: NoteListProps) {
 		super(props);
@@ -106,6 +111,20 @@ class NoteListComponent extends Component<NoteListProps> {
 		return pinned.concat(this.props.items.filter(note => !this.pinnedIds_.has(note.id)));
 	}
 
+	private onListLayout_ = (event: LayoutChangeEvent) => {
+		const width = event.nativeEvent.layout.width;
+		if (Math.abs(width - this.listWidth_) < 1) return;
+		this.listWidth_ = width;
+		if (this.props.layout === 'tiles') this.forceUpdate();
+	};
+
+	private folderTitles_() {
+		if (this.props.notesParentType !== 'SmartFilter' || this.props.selectedSmartFilterId !== ALL_NOTES_FILTER_ID) return null;
+		const titles = new Map<string, string>();
+		for (const folder of this.props.folders) titles.set(folder.id, folder.title);
+		return titles;
+	}
+
 	public UNSAFE_componentWillReceiveProps(newProps: NoteListProps) {
 		// Make sure scroll position is reset when switching from one folder to another or to a tag list.
 		if (this.rootRef_ && newProps.notesSource !== this.props.notesSource) {
@@ -118,14 +137,26 @@ class NoteListComponent extends Component<NoteListProps> {
 
 		if (this.props.items.length) {
 			const theme = themeStyle(this.props.themeId);
+			const tiles = this.props.layout === 'tiles';
+			const columns = tiles ? Math.max(2, Math.floor((this.listWidth_ || 360) / 170)) : 1;
+			const folderTitles = this.folderTitles_();
 			return <FlatList
 				ref={ref => { this.rootRef_ = ref; }}
+				key={`columns-${columns}`}
+				numColumns={columns}
+				onLayout={this.onListLayout_}
 				data={this.sortedItems_()}
-				renderItem={({ item, index }) => <NoteItem note={item} index={index} pinned={this.pinnedIds_.has(item.id)} />}
+				renderItem={({ item, index }) => <NoteItem
+					note={item}
+					index={index}
+					pinned={this.pinnedIds_.has(item.id)}
+					tileColumns={tiles ? columns : undefined}
+					folderTitle={folderTitles?.get(item.parent_id)}
+				/>}
 				extraData={this.pinnedIds_}
 				keyExtractor={item => item.id}
-				style={theme.oaklinMaterial3 ? { backgroundColor: theme.oddBackgroundColor } : undefined}
-				contentContainerStyle={theme.oaklinMaterial3 ? { paddingTop: 4, paddingBottom: 96 } : undefined}
+				style={theme.oaklinMaterial3 || tiles ? { backgroundColor: theme.oddBackgroundColor } : undefined}
+				contentContainerStyle={theme.oaklinMaterial3 || tiles ? { paddingTop: 4, paddingBottom: 96, paddingHorizontal: tiles ? theme.marginMedium / 2 : 0 } : undefined}
 			/>;
 		} else {
 			if (!Folder.atLeastOneRealFolderExists(this.props.folders)) {
@@ -154,6 +185,9 @@ const NoteList = connect((state: AppState) => {
 		themeId: state.settings.theme,
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedFolderId: state.selectedFolderId,
+		notesParentType: state.notesParentType,
+		selectedSmartFilterId: state.selectedSmartFilterId,
+		layout: state.settings['oaklin.noteListLayout'],
 	};
 })(NoteListComponent);
 

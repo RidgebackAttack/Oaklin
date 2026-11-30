@@ -585,6 +585,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 
 		const createTitleComponent = (hideableAfterTitleComponents: ReactElement) => {
 			const folderPickerOptions = this.props.folderPickerOptions;
+			const syncIndicator = this.props.syncStarted && themeStyle(themeId).oaklinMaterial3 ? <SyncIndicator color={themeStyle(themeId).color4} /> : null;
 
 			if (folderPickerOptions && folderPickerOptions.visible) {
 				const hasSelectedNotes = this.props.selectedNoteIds.length > 0;
@@ -634,7 +635,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 						}}
 						mustSelect={!!folderPickerOptions.mustSelect}
 						folders={Folder.getRealFolders(this.props.folders)}
-						coverableChildrenRight={hideableAfterTitleComponents}
+						coverableChildrenRight={<>{syncIndicator}{hideableAfterTitleComponents}</>}
 					/>
 				);
 			} else {
@@ -647,7 +648,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 							style={this.styles().titleText}
 							accessibilityRole='header'
 						>{title}</Text>
-						{this.props.syncStarted && themeStyle(this.props.themeId).oaklinMaterial3 ? <SyncIndicator color={themeStyle(this.props.themeId).color4} /> : null}
+						{syncIndicator}
 						{hideableAfterTitleComponents}
 					</>
 				);

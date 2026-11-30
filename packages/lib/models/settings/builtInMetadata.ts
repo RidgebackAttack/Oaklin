@@ -1115,6 +1115,31 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			isGlobal: true,
 		},
 
+		'oaklin.noteListLayout': {
+			value: 'list',
+			type: SettingItemType.String,
+			public: true,
+			appTypes: [AppType.Mobile],
+			isEnum: true,
+			label: () => 'Notizliste',
+			section: 'appearance',
+			options: () => ({ list: 'Liste', tiles: 'Kacheln' }),
+			storage: SettingStorage.File,
+			isGlobal: true,
+		},
+
+		'oaklin.sideMenuPinned': {
+			value: false,
+			type: SettingItemType.Bool,
+			public: true,
+			appTypes: [AppType.Mobile],
+			label: () => 'Seitenleiste immer anzeigen',
+			description: () => 'Die Seitenleiste bleibt neben der Notizliste stehen und wird nicht mehr ausgeblendet.',
+			section: 'appearance',
+			storage: SettingStorage.File,
+			isGlobal: true,
+		},
+
 		notificationPermission: {
 			value: '',
 			type: SettingItemType.String,

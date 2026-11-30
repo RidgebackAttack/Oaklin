@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { connect } from 'react-redux';
-import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo } from 'react-native';
+import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo, DimensionValue } from 'react-native';
 import Checkbox from './Checkbox';
 import Note from '@joplin/lib/models/Note';
 import time from '@joplin/lib/time';
@@ -32,6 +32,8 @@ interface Props {
 	highlightedWord?: string;
 	index?: number;
 	pinned?: boolean;
+	tileColumns?: number;
+	folderTitle?: string;
 }
 
 const pinnedAcornSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 32"><path d="M3 12 C3 6 23 6 23 12 L23 13 L3 13 Z" fill="#6B4423"/><path d="M13 3 L13 7" stroke="#6B4423" stroke-width="2.5" stroke-linecap="round"/><path d="M5 13 L21 13 C21 22 17 29 13 30 C9 29 5 22 5 13 Z" fill="#A86A35"/></svg>';
@@ -90,6 +92,18 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 
 		const listItemTextWithCheckbox = { ...listItemText };
 
+		const tileWrapper: ViewStyle = {
+			flexDirection: 'row',
+			aspectRatio: 1,
+			marginHorizontal: theme.marginMedium / 2,
+			marginVertical: theme.marginMedium / 2,
+			borderRadius: 16,
+			borderWidth: 1,
+			borderColor: theme.dividerColor,
+			backgroundColor: theme.backgroundColor,
+			overflow: 'hidden',
+		};
+
 		const selectionWrapperSelected = { ...selectionWrapper };
 		selectionWrapperSelected.backgroundColor = theme.selectedColor;
 		selectionWrapperSelected.borderColor = theme.selectedColor;
@@ -102,6 +116,18 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 		}
 
 		return StyleSheet.create({
+			tileWrapper,
+			tileWrapperSelected: {
+				...tileWrapper,
+				backgroundColor: theme.selectedColor,
+				borderColor: theme.selectionAccentColor ?? theme.selectedColor,
+			},
+			tileContent: {
+				flex: 1,
+			},
+			tileFooter: {
+				marginTop: 'auto',
+			},
 			listItemDivider,
 			listItemText,
 			titleRow: {
@@ -247,7 +273,7 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	const showLockIcon = isNoteLockEnabled() && !!note.is_locked;
 
 	const material3 = !!themeStyle(props.themeId).oaklinMaterial3;
-	const showExcerpt = material3 && !showLockIcon && !Number(note.encryption_applied);
+	const showExcerpt = (material3 || !!props.tileColumns) && !showLockIcon && !Number(note.encryption_applied);
 	const [excerpt, setExcerpt] = useState('');
 	useEffect(() => {
 		if (!showExcerpt || !note.id) {
@@ -264,7 +290,8 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 		};
 	}, [note.id, note.updated_time, showExcerpt]);
 
-	const selectionWrapperStyle = isSelected ? styles.selectionWrapperSelected : styles.selectionWrapper;
+	const tile = !!props.tileColumns;
+	const selectionWrapperStyle = tile ? (isSelected ? styles.tileWrapperSelected : styles.tileWrapper) : (isSelected ? styles.selectionWrapperSelected : styles.selectionWrapper);
 
 	const noteTitle = Note.displayTitle(note);
 	const highlightedWord = props.highlightedWord;
@@ -282,8 +309,9 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 		accessibilityLabel={_('to-do: %s', noteTitle)}
 	/> : null;
 
-	const titleElement = <Text style={listItemTextStyle}>{displayedNoteTitle}</Text>;
-	const showDate = material3 && !!note.user_updated_time;
+	const titleElement = <Text style={listItemTextStyle} numberOfLines={tile ? 3 : undefined}>{displayedNoteTitle}</Text>;
+	const showDate = (material3 || tile) && !!note.user_updated_time;
+	const footerText = [props.folderTitle, showDate ? time.formatMsToLocal(note.user_updated_time) : ''].filter(t => !!t).join(' · ');
 
 	const pressableProps = {
 		style: isTodo ? styles.listItemPressableWithCheckbox : styles.listItemPressableWithoutCheckbox,
@@ -293,8 +321,8 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 		...onLongPressProps,
 	};
 	return (
-		<View style={opacityStyle}>
-			<View style={styles.listItemDivider}/>
+		<View style={[opacityStyle, tile ? { width: `${100 / props.tileColumns}%` as DimensionValue } : null]}>
+			{!tile && <View style={styles.listItemDivider}/>}
 			<MultiTouchableOpacity
 				{...pressableProps}
 				containerProps={{
@@ -303,7 +331,7 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 				onPress={onPress}
 				beforePressable={todoCheckbox}
 			>
-				<View style={styles.cardContent}>
+				<View style={tile ? styles.tileContent : styles.cardContent}>
 					{showSyncDisabledIcon || showLockIcon || props.pinned ? (
 						<View style={styles.titleRow}>
 							{showSyncDisabledIcon && <Icon name='ionicon cloud-offline-outline' style={styles.syncDisabledIcon} accessibilityLabel={_('Local only')} />}
@@ -312,8 +340,8 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 							{props.pinned && <SvgXml xml={pinnedAcornSvg} width={12} height={15} style={styles.pinnedIcon} accessibilityLabel={_('Pinned')}/>}
 						</View>
 					) : titleElement}
-					{!!excerpt && <Text style={styles.excerptText} numberOfLines={2}>{excerpt}</Text>}
-					{showDate && <Text style={styles.dateText}>{time.formatMsToLocal(note.user_updated_time)}</Text>}
+					{!!excerpt && <Text style={styles.excerptText} numberOfLines={tile ? 5 : 2}>{excerpt}</Text>}
+					{!!footerText && <Text style={[styles.dateText, tile ? styles.tileFooter : null]} numberOfLines={1}>{footerText}</Text>}
 				</View>
 			</MultiTouchableOpacity>
 		</View>

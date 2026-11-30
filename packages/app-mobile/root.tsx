@@ -315,6 +315,7 @@ interface AppComponentProps {
 	showPanelsDialog: boolean;
 	noteSelectionEnabled: boolean;
 	syncStarted: boolean;
+	sideMenuPinned: boolean;
 }
 
 interface AppComponentState {
@@ -820,6 +821,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 							isOpen={this.props.showSideMenu}
 							disableGestures={disableSideMenuGestures}
 							disableOpenGesture={disableSideMenuOpenGesture}
+							pinned={this.props.sideMenuPinned && this.props.routeName === 'Notes'}
 						>
 							<View style={{ flex: 1, backgroundColor: theme.backgroundColor }}>
 								{ shouldShowMainContent && <AppNav screens={appNavInit} dispatch={this.props.dispatch} /> }
@@ -918,6 +920,7 @@ const mapStateToProps = (state: AppState) => {
 		disableSideMenuGestures: state.disableSideMenuGestures,
 		biometricsDone: state.biometricsDone,
 		biometricsEnabled: state.settings['security.biometricsEnabled'],
+		sideMenuPinned: !!state.settings['oaklin.sideMenuPinned'],
 	};
 };
 

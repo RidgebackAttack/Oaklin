@@ -29,6 +29,8 @@ interface Props {
 	onChange: OnChangeCallback;
 	disableGestures: boolean;
 	disableOpenGesture: boolean;
+	// Oaklin: menu stays visible next to the content
+	pinned?: boolean;
 }
 
 interface UseStylesProps {
@@ -72,6 +74,11 @@ const useStyles = ({ themeId, isLeftMenu, menuWidth, menuOpenFraction }: UseStyl
 				flexShrink: 1,
 			},
 			// Oaklin: matches the rounded edge of the side menu while it is open
+			contentOuterWrapperPinned: {
+				width: 'auto',
+				transform: [],
+				...(isLeftMenu === !I18nManager.isRTL ? { marginLeft: menuWidth } : { marginRight: menuWidth }),
+			},
 			contentOuterWrapperRounded: theme.oaklinMaterial3 && isLeftMenu === !I18nManager.isRTL ? {
 				borderTopLeftRadius: 24,
 				borderBottomLeftRadius: 24,
@@ -188,8 +195,8 @@ const SideMenuComponent: React.FC<Props> = props => {
 	const [open, setIsOpen] = useState(false);
 
 	useEffect(() => {
-		setIsOpen(props.isOpen);
-	}, [props.isOpen]);
+		setIsOpen(props.pinned ? false : props.isOpen);
+	}, [props.isOpen, props.pinned]);
 
 	const [menuWidth, setMenuWidth] = useState(0);
 
@@ -222,7 +229,7 @@ const SideMenuComponent: React.FC<Props> = props => {
 	const panResponder = useMemo(() => {
 		return PanResponder.create({
 			onMoveShouldSetPanResponderCapture: (_event, gestureState) => {
-				if (props.disableGestures) {
+				if (props.disableGestures || props.pinned) {
 					return false;
 				}
 
@@ -274,7 +281,7 @@ const SideMenuComponent: React.FC<Props> = props => {
 				onGestureEnd(gestureState);
 			},
 		});
-	}, [isLeftMenu, menuDragOffset, props.toleranceX, props.minHorizontalSwipe, open, props.disableGestures, props.disableOpenGesture, onGestureEnd, beginAnimating]);
+	}, [isLeftMenu, menuDragOffset, props.toleranceX, props.minHorizontalSwipe, open, props.disableGestures, props.pinned, props.disableOpenGesture, onGestureEnd, beginAnimating]);
 
 	const onChangeRef = useRef(props.onChange);
 	onChangeRef.current = props.onChange;
@@ -297,7 +304,7 @@ const SideMenuComponent: React.FC<Props> = props => {
 
 	const menuComponent = (
 		<AccessibleView
-			inert={!open}
+			inert={!open && !props.pinned}
 			style={styles.menuWrapper}
 			testID='menu-wrapper'
 		>
@@ -343,7 +350,7 @@ const SideMenuComponent: React.FC<Props> = props => {
 			{...panResponder.panHandlers}
 		>
 			{menuComponent}
-			<Animated.View style={[styles.contentOuterWrapper, (open || animating) ? styles.contentOuterWrapperRounded : null]}>
+			<Animated.View style={[styles.contentOuterWrapper, props.pinned ? styles.contentOuterWrapperPinned : null, (open || animating || props.pinned) ? styles.contentOuterWrapperRounded : null]}>
 				{contentComponent}
 				{closeButtonOverlay}
 			</Animated.View>
