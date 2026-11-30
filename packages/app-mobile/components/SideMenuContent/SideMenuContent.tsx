@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { useMemo, useEffect, useCallback, useContext, useState } from 'react';
 import { Easing, Animated, Text, StyleSheet, ScrollView, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import oaklinLogoSvg from './oaklinLogoSvg';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import Folder from '@joplin/lib/models/Folder';
@@ -71,7 +73,15 @@ const useStyles = (themeId: number) => {
 		const styles = StyleSheet.create({
 			menu: {
 				flex: 1,
-				backgroundColor: theme.backgroundColor,
+				backgroundColor: theme.sideMenuBackgroundColor ?? theme.backgroundColor,
+			},
+			logo: {
+				marginTop: theme.marginSmall,
+				marginLeft: theme.marginLeft,
+				marginRight: theme.marginRight,
+				paddingBottom: theme.marginMedium,
+				borderBottomWidth: 1,
+				borderBottomColor: theme.dividerColor,
 			},
 			syncStatus: {
 				paddingLeft: theme.marginLeft,
@@ -466,12 +476,13 @@ const SideMenuContentComponent = (props: Props) => {
 		flex: 1,
 		borderRightWidth: 1,
 		borderRightColor: theme.dividerColor,
-		backgroundColor: theme.backgroundColor,
+		backgroundColor: theme.sideMenuBackgroundColor ?? theme.backgroundColor,
 	};
 
 	return (
 		<View style={style}>
 			<View style={{ flex: 1 }}>
+				{theme.sideMenuShowLogo ? <View style={styles_.logo} accessibilityLabel='Oaklin'><SvgXml xml={oaklinLogoSvg} width='100%' height={56}/></View> : null}
 				<ScrollView scrollsToTop={false} style={styles_.menu}>
 					{items}
 				</ScrollView>

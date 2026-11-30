@@ -852,6 +852,7 @@ packages/app-mobile/components/SideMenuContent/FolderItem.js
 packages/app-mobile/components/SideMenuContent/SideMenuContent.js
 packages/app-mobile/components/SideMenuContent/SideMenuItem.js
 packages/app-mobile/components/SideMenuContent/SidebarIcon.js
+packages/app-mobile/components/SideMenuContent/oaklinLogoSvg.js
 packages/app-mobile/components/SideMenuContentNote.js
 packages/app-mobile/components/SyncWizard/JoplinCloudIcon.js
 packages/app-mobile/components/SyncWizard/SyncWizard.js
@@ -2103,6 +2104,8 @@ packages/lib/themes/dark.js
 packages/lib/themes/dracula.js
 packages/lib/themes/light.js
 packages/lib/themes/nord.js
+packages/lib/themes/oakTrails.js
+packages/lib/themes/oakTrailsNoteCss.js
 packages/lib/themes/oledDark.js
 packages/lib/themes/solarizedDark.js
 packages/lib/themes/solarizedLight.js

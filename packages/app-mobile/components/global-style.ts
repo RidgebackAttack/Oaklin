@@ -83,17 +83,20 @@ function extraStyles(theme: BaseTheme) {
 	const normalText: TextStyle = {
 		color: theme.color,
 		fontSize: fontSize,
+		fontFamily: theme.appFontFamily,
 	};
 
 	const urlText: TextStyle = {
 		color: theme.urlColor,
 		fontSize,
+		fontFamily: theme.appFontFamily,
 	};
 
 	const headerStyle: TextStyle = {
 		color: theme.color,
 		fontSize: fontSize * 1.2,
 		fontWeight: 'bold',
+		fontFamily: theme.appFontFamily,
 	};
 
 	const headerWrapperStyle: TextStyle = {

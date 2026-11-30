@@ -1,0 +1,482 @@
+/* ==========================================================================
+   Joplin – "OakTrails" Theme (userstyle.css = Notizansicht + Rich-Text-Editor)
+   Gegenstück zur userchrome.css. Hell/Dunkel umschalten wie dort:
+   den Block "OAKTRAILS DARK" unten aktivieren.
+   Nach jeder Änderung: Datei → Beenden und Joplin neu starten.
+   ========================================================================== */
+
+
+/* ---------- Palette: OAKTRAILS (hell, Standard) ---------- */
+:root {
+  --mint-accent:       #3f7a56;   /* Waldgrün */
+  --mint-accent-dark:  #2f5d43;   /* Links, gut lesbar auf Weiß */
+  --mint-accent-soft:  rgba(63, 122, 86, 0.14);
+
+  --mint-bg:           #ffffff;
+  --mint-bg-alt:       #f1f5ef;   /* Salbei-Weiß */
+  --mint-fg:           #1c2a22;
+  --mint-fg-faded:     #5b6e62;
+  --mint-divider:      #d5e0d6;
+  --mint-heading:      #1f3a2e;   /* Überschriften in Logo-Grün */
+
+  --mint-code-bg:      #f1f5ef;
+  --mint-code-border:  #d5e0d6;
+  --mint-code-fg:      #1f3a2e;
+
+  --mint-mark:         #fbe3a6;   /* Textmarker in Sonnengelb */
+  --mint-radius:       5px;
+
+  --mint-font-text: "Times New Roman", "Liberation Serif", "Tinos", Times, serif;
+  --mint-font-mono: "DejaVu Sans Mono", "Liberation Mono", "Ubuntu Mono", monospace;
+}
+
+/* ---------- Palette: OAKTRAILS DARK (zum Aktivieren Kommentar entfernen) ----------
+:root {
+  --mint-accent:       #6fa27f;
+  --mint-accent-dark:  #a9c4ae;
+  --mint-accent-soft:  rgba(111, 162, 127, 0.22);
+
+  --mint-bg:           #18271f;
+  --mint-bg-alt:       #1f3a2e;
+  --mint-fg:           #eef3ec;
+  --mint-fg-faded:     #a9c4ae;
+  --mint-divider:      #2f4a3d;
+  --mint-heading:      #f1f5ef;
+
+  --mint-code-bg:      #132219;
+  --mint-code-border:  #2f4a3d;
+  --mint-code-fg:      #e6eee7;
+
+  --mint-mark:         #6b5420;
+}
+---------------------------------------------------------------------------- */
+
+
+/* ==========================================================================
+   1. Schrift: Times New Roman überall, Code in Festbreite.
+   Ausgenommen: Icons (fa-…) und Formeln (KaTeX braucht eigene Schriften).
+   ========================================================================== */
+:where(*:not([class*="fa-"]):not(.katex, .katex *)) {
+  font-family: var(--mint-font-text) !important;
+}
+
+code, code *, pre, pre *, kbd, samp, .inline-code, .hljs, .hljs * {
+  font-family: var(--mint-font-mono) !important;
+}
+
+
+/* ==========================================================================
+   2. Grundfarben
+   ========================================================================== */
+body {
+  background-color: var(--mint-bg) !important;
+  color: var(--mint-fg) !important;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+
+::selection {
+  background: var(--mint-accent-soft);
+}
+
+input, progress {
+  accent-color: var(--mint-accent);
+}
+
+
+/* ==========================================================================
+   3. Überschriften – Waldgrün als Akzent
+   ========================================================================== */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--mint-heading) !important;
+}
+h1 {
+  border-bottom: 2px solid var(--mint-accent) !important;
+  padding-bottom: .25em;
+}
+h2 {
+  border-bottom: 1px solid var(--mint-divider);
+  padding-bottom: .2em;
+}
+h3::before {
+  content: "";
+  display: inline-block;
+  width: .35em;
+  height: .9em;
+  margin-right: .45em;
+  border-radius: 2px;
+  background: var(--mint-accent);
+  vertical-align: -0.08em;
+}
+
+
+/* ==========================================================================
+   4. Links, Markierungen, Linien
+   ========================================================================== */
+a {
+  color: var(--mint-accent-dark) !important;
+  text-decoration: none;
+  border-bottom: 1px solid var(--mint-accent-soft);
+}
+a:hover {
+  border-bottom-color: var(--mint-accent);
+}
+a .resource-icon,
+.resource-icon {
+  background-color: var(--mint-accent) !important;
+}
+
+mark {
+  background: var(--mint-mark) !important;
+  color: inherit !important;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+hr {
+  border: none !important;
+  border-bottom: 2px solid #8b1c2c !important;   /* Weinrot */
+}
+
+
+/* ==========================================================================
+   5. Zitate, Code, Tabellen
+   ========================================================================== */
+blockquote {
+  border-left: 4px solid var(--mint-accent) !important;
+  background: var(--mint-accent-soft);
+  padding: .4em 1em !important;
+  border-radius: 0 var(--mint-radius) var(--mint-radius) 0;
+  opacity: 1 !important;
+}
+
+.inline-code,
+.mce-content-body code {
+  background-color: var(--mint-code-bg) !important;
+  border: 1px solid var(--mint-code-border) !important;
+  color: var(--mint-code-fg) !important;
+  border-radius: 3px;
+}
+
+pre, pre.hljs {
+  background-color: var(--mint-code-bg) !important;
+  border: 1px solid var(--mint-code-border) !important;
+  border-left: 3px solid var(--mint-accent) !important;
+  border-radius: var(--mint-radius);
+  padding: .8em 1em !important;
+}
+
+kbd {
+  background-color: var(--mint-bg-alt) !important;
+  border: 1px solid var(--mint-divider) !important;
+  box-shadow: inset 0 -2px 0 var(--mint-divider) !important;
+  border-radius: 4px;
+}
+
+table {
+  border: 1px solid var(--mint-divider) !important;
+  background-color: var(--mint-bg) !important;
+}
+table td, table th {
+  border: 1px solid var(--mint-divider) !important;
+  color: var(--mint-fg) !important;
+}
+table th {
+  background-color: var(--mint-accent) !important;
+  color: #ffffff !important;
+  border-bottom: 2px solid var(--mint-accent) !important;
+}
+table tr:nth-child(even) {
+  background-color: var(--mint-bg-alt) !important;
+}
+table tr:hover {
+  background-color: var(--mint-accent-soft) !important;
+}
+
+
+/* ==========================================================================
+   6. Checklisten
+   ========================================================================== */
+.md-checkbox input[type="checkbox"] {
+  accent-color: var(--mint-accent);
+}
+.md-checkbox .checkbox-label-checked {
+  color: var(--mint-fg-faded);
+  text-decoration: line-through;
+  cursor: pointer;
+}
+
+
+/* ==========================================================================
+   7. Bilder – Größe über den Bildtitel steuern (aus deiner alten Datei)
+   Beispiel: ![](:/abc123 "250px")
+   ========================================================================== */
+img[title="150px"] { width: 150px; }
+img[title="250px"] { width: 250px; }
+img[title="450px"] { width: 450px; }
+img {
+  border-radius: var(--mint-radius);
+}
+
+
+/* ==========================================================================
+   8. Scrollbalken
+   ========================================================================== */
+::-webkit-scrollbar-thumb {
+  background: rgba(127, 127, 127, 0.45) !important;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mint-accent) !important;
+}
+
+
+/* ==========================================================================
+   9. EYE CANDY – Verläufe, Karten, Schatten, kleine Animationen
+   Zu viel? Einfach alles ab hier bis zum Dateiende löschen.
+   ========================================================================== */
+:root {
+  --mint-teal:     #8dae8f;
+  --mint-gradient: linear-gradient(135deg, #2f5d43 0%, #4f8a62 55%, #8dae8f 100%);
+  --mint-shadow:   0 2px 10px rgba(0, 0, 0, 0.10);
+  --mint-ease:     cubic-bezier(.2, .8, .2, 1);
+}
+
+/* --- Zartes Salbei-Leuchten oben rechts im Hintergrund --- */
+body {
+  background-image: radial-gradient(circle at 100% 0%,
+                    color-mix(in srgb, var(--mint-accent) 10%, transparent) 0,
+                    transparent 40%) !important;
+  background-attachment: fixed;
+  caret-color: var(--mint-accent);
+}
+
+/* --- H1: Schrift im Verlauf + auslaufende Verlaufslinie --- */
+h1 {
+  border-bottom: none !important;
+  background: var(--mint-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+h1::after {
+  content: "";
+  display: block;
+  height: 3px;
+  margin-top: .25em;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #2f5d43, #8dae8f 60%, transparent);
+}
+
+/* --- H2: Linie, die nach rechts ausläuft --- */
+h2 {
+  border-bottom: none !important;
+  padding-bottom: .3em;
+  background: linear-gradient(90deg, var(--mint-accent), transparent 70%)
+              left bottom / 100% 2px no-repeat;
+}
+
+/* --- H3: Marker als Verlaufs-Pille --- */
+h3::before {
+  background: var(--mint-gradient);
+}
+
+/* --- Links: Unterstrich wächst beim Überfahren als Verlauf --- */
+a {
+  border-bottom: none !important;
+  background-image: var(--mint-gradient),
+                    linear-gradient(var(--mint-accent-soft), var(--mint-accent-soft));
+  background-size: 0% 2px, 100% 1px;
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  transition: background-size .3s var(--mint-ease);
+}
+a:hover {
+  background-size: 100% 2px, 100% 1px;
+}
+
+/* --- Markierungen wie mit dem Textmarker gezogen --- */
+mark {
+  background: linear-gradient(104deg,
+              transparent 1%, var(--mint-mark) 3%,
+              var(--mint-mark) 97%, transparent 99%) !important;
+  border-radius: .6em .25em;
+  padding: .05em .35em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* --- Trennlinie (*** oder ---): weinrot, mit Ornament in der Mitte ---
+   Farbe hier anpassen: */
+:root {
+  --mint-hr: #8b1c2c;   /* Weinrot */
+}
+hr {
+  border: none !important;
+  height: 2px;
+  margin: 2em 0;
+  overflow: visible;
+  position: relative;
+  background: linear-gradient(90deg, transparent, var(--mint-hr) 15%, var(--mint-hr) 85%, transparent) !important;
+}
+hr::after {
+  content: "❖";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 .5em;
+  line-height: 1;
+  font-size: .9em;
+  color: var(--mint-hr);
+  background: var(--mint-bg);
+}
+
+/* --- Zitate: Glaskarte mit großem Anführungszeichen --- */
+blockquote {
+  position: relative;
+  background: linear-gradient(135deg,
+              color-mix(in srgb, var(--mint-accent) 12%, transparent),
+              color-mix(in srgb, var(--mint-teal) 5%, transparent)) !important;
+  box-shadow: var(--mint-shadow);
+  padding: .8em 1.2em .8em 2.6em !important;
+}
+blockquote::before {
+  content: "\201C";
+  position: absolute;
+  left: .2em;
+  top: -.05em;
+  font-size: 3em;
+  line-height: 1;
+  color: var(--mint-accent);
+  opacity: .45;
+}
+
+/* --- Codeblöcke: Fenster mit Titelleiste im OakTrails-Stil --- */
+pre, pre.hljs {
+  position: relative;
+  padding-top: 2.6em !important;
+  border-left: 1px solid var(--mint-code-border) !important;
+  box-shadow: var(--mint-shadow);
+}
+pre::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.8em;
+  border-radius: var(--mint-radius) var(--mint-radius) 0 0;
+  border-bottom: 1px solid var(--mint-code-border);
+  background:
+    radial-gradient(circle at 1.1em 50%, #9a9a9a .32em, transparent .36em),
+    radial-gradient(circle at 2.1em 50%, #9a9a9a .32em, transparent .36em),
+    radial-gradient(circle at 3.1em 50%, #a86a35 .32em, transparent .36em),
+    color-mix(in srgb, var(--mint-accent) 10%, var(--mint-code-bg));
+}
+
+/* --- Inline-Code: leichter Verlauf --- */
+.inline-code,
+.mce-content-body code {
+  background: linear-gradient(180deg,
+              var(--mint-code-bg),
+              color-mix(in srgb, var(--mint-accent) 8%, var(--mint-code-bg))) !important;
+}
+
+/* --- Tasten wie echte Tastenkappen --- */
+kbd {
+  background: linear-gradient(180deg, var(--mint-bg), var(--mint-bg-alt)) !important;
+  box-shadow: 0 2px 0 var(--mint-divider), inset 0 1px 0 rgba(255, 255, 255, .5) !important;
+}
+
+/* --- Tabellen: abgerundete Karte, Kopf im Verlauf --- */
+table {
+  border-collapse: separate !important;
+  border-spacing: 0;
+  border-radius: var(--mint-radius);
+  overflow: hidden;
+  box-shadow: var(--mint-shadow);
+}
+table td, table th {
+  border: none !important;
+  border-bottom: 1px solid var(--mint-divider) !important;
+}
+table tr:last-child td {
+  border-bottom: none !important;
+}
+table th {
+  background: var(--mint-gradient) !important;
+}
+table tr {
+  transition: background-color .15s var(--mint-ease);
+}
+
+/* --- Bilder: Schatten, heben sich beim Überfahren leicht an --- */
+img {
+  box-shadow: var(--mint-shadow);
+  transition: transform .25s var(--mint-ease), box-shadow .25s var(--mint-ease);
+}
+img:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+}
+
+/* --- Checklisten: eigene grüne Häkchen mit Klick-Effekt --- */
+.md-checkbox input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0 .45em 0 0;
+  vertical-align: -.15em;
+  border: 2px solid var(--mint-accent);
+  border-radius: .3em;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 85%;
+  cursor: pointer;
+  transition: background-color .2s var(--mint-ease), transform .12s var(--mint-ease);
+}
+.md-checkbox input[type="checkbox"]:checked {
+  background-color: var(--mint-accent);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+.md-checkbox input[type="checkbox"]:active {
+  transform: scale(.85);
+}
+
+/* --- Scrollbalken: Verlauf beim Überfahren --- */
+::-webkit-scrollbar-thumb {
+  border-radius: 10px !important;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mint-gradient) !important;
+}
+
+/* Wer Bewegung im System abgeschaltet hat, bekommt keine Animationen */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   10. OAKTRAILS-EICHE (Banner-Farben) als blasses Wasserzeichen unten rechts
+   (liegt hinter dem Text). Nicht gewünscht? Abschnitt löschen.
+   ========================================================================== */
+body {
+  background-image:
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjI2NiAxNzAgMzMwIDMyMiIgd2lkdGg9IjMzMCIgaGVpZ2h0PSIzMjIiPgo8ZyBvcGFjaXR5PSIwLjI2Ij4KPHBhdGggZD0iTTMzMCA0OTAgQzM2MCA0NjAgNDUyIDQ2MiA0MzYgNDMwIEM0MjYgNDEwIDQxMCA0MDAgNDE0IDM4MiBMNDI4IDM4MiBDNDI2IDQwMCA0NDYgNDEwIDQ1NiA0MzAgQzQ3NCA0NzAgNDAwIDQ3MCA0MTYgNDkwIFoiIGZpbGw9IiNEOUMyOUEiLz4KPHBhdGggZD0iTTQwNCA0MDAgQzQxMCAzODAgNDA4IDM3MCA0MDAgMzQwIEw0NDIgMzQwIEM0MzIgMzcwIDQzMCAzODAgNDM4IDQwMCBaIiBmaWxsPSIjN0E0RTJBIi8+CjxwYXRoIGQ9Ik00MTIgMzgyIEwzNjggMzQ2IE00MzAgMzcyIEw0NzQgMzM4IiBzdHJva2U9IiM3QTRFMkEiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgo8ZyBmaWxsPSIjMkY1RDQzIj4KPGNpcmNsZSBjeD0iMzMwIiBjeT0iMzAwIiByPSI2MiIvPjxjaXJjbGUgY3g9IjQwMCIgY3k9IjI1MCIgcj0iNzgiLz48Y2lyY2xlIGN4PSI0ODIiIGN5PSIyNjgiIHI9IjcwIi8+CjxjaXJjbGUgY3g9IjU0MiIgY3k9IjMxNCIgcj0iNTIiLz48Y2lyY2xlIGN4PSI0NTIiIGN5PSIzMzAiIHI9IjYwIi8+PGNpcmNsZSBjeD0iMzcwIiBjeT0iMzM0IiByPSI1NSIvPgo8cmVjdCB4PSIyOTYiIHk9IjMwMCIgd2lkdGg9IjI4NiIgaGVpZ2h0PSI2NiIgcng9IjMzIi8+CjwvZz4KPGcgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iMC4xMiI+PGNpcmNsZSBjeD0iMzkyIiBjeT0iMjI2IiByPSI0MCIvPjxjaXJjbGUgY3g9IjQ3NiIgY3k9IjI0NiIgcj0iMzQiLz48Y2lyY2xlIGN4PSIzMjYiIGN5PSIyODYiIHI9IjI2Ii8+PC9nPgo8ZyBzdHJva2U9IiNEOEU5REIiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iMC44NSIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik0zNTIgMzA0IEw0MTAgMjQ2IEw0NzggMjgyIEw1MzAgMzIyIEw0NTIgMzM0IEwzNTIgMzA0IFoiLz48cGF0aCBkPSJNNDEwIDI0NiBMNDUyIDMzNCIvPgo8L2c+CjxnIGZpbGw9IiNGNEY3RjIiPgo8Y2lyY2xlIGN4PSIzNTIiIGN5PSIzMDQiIHI9IjkiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIyNDYiIHI9IjEwIi8+PGNpcmNsZSBjeD0iNDc4IiBjeT0iMjgyIiByPSI5Ii8+CjxjaXJjbGUgY3g9IjUzMCIgY3k9IjMyMiIgcj0iOCIvPjxjaXJjbGUgY3g9IjQ1MiIgY3k9IjMzNCIgcj0iOSIvPgo8L2c+PC9nPgo8L3N2Zz4="),
+    radial-gradient(circle at 100% 0%,
+      color-mix(in srgb, var(--mint-accent) 10%, transparent) 0,
+      transparent 40%) !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: right 18px bottom 18px, 0 0 !important;
+  background-size: 120px auto, 100% 100% !important;
+  background-attachment: fixed, fixed !important;
+}

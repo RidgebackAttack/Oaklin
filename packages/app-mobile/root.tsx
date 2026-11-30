@@ -35,7 +35,7 @@ interface DropdownAlertData {
 }
 import SafeAreaView from './components/SafeAreaView';
 import { connect, Provider } from 'react-redux';
-import { Provider as PaperProvider, MD3DarkTheme, MD3LightTheme } from 'react-native-paper';
+import { Provider as PaperProvider, MD3DarkTheme, MD3LightTheme, configureFonts } from 'react-native-paper';
 import BackButtonService, { BackButtonHandler } from './services/BackButtonService';
 import NavService from '@joplin/lib/services/NavService';
 import { createStore, applyMiddleware, Dispatch } from 'redux';
@@ -847,6 +847,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 					<PaperProvider theme={{
 						...paperTheme,
 						version: 3,
+						fonts: theme.appFontFamily ? configureFonts({ config: { fontFamily: theme.appFontFamily } }) : paperTheme.fonts,
 						colors: {
 							...paperTheme.colors,
 

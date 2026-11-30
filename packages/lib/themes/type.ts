@@ -72,4 +72,12 @@ export interface Theme {
 	headerBackgroundColor: string;
 	textSelectionColor: string;
 	colorBright2: string;
+
+	// Oaklin: optional branding, only set by the OakTrails theme
+	sideMenuBackgroundColor?: string;
+	sideMenuShowLogo?: boolean;
+	sideMenuBoldItems?: boolean;
+	selectionAccentColor?: string;
+	appFontFamily?: string;
+	noteCustomCss?: string;
 }

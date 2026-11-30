@@ -245,6 +245,7 @@ class Setting extends BaseModel {
 	public static THEME_DRACULA = 5;
 	public static THEME_NORD = 6;
 	public static THEME_ARITIM_DARK = 7;
+	public static THEME_OAKTRAILS = 101;
 
 	public static FONT_DEFAULT = 0;
 	public static FONT_MENLO = 1;

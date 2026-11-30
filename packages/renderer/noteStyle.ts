@@ -494,5 +494,5 @@ export default function(theme: RendererTheme, options: Options = null) {
 		}
 	`;
 
-	return [css];
+	return theme.noteCustomCss ? [css, theme.noteCustomCss] : [css];
 }

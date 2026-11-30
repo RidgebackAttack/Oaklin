@@ -12,6 +12,7 @@ jobs:
   #     - uses: wechuli/allcheckspassed@v1
 
   automerge:
+    if: github.repository == 'laurent22/joplin'
     runs-on: ubuntu-latest
     permissions:
       contents: write

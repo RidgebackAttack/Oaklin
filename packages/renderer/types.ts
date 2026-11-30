@@ -48,6 +48,9 @@ export interface RendererTheme {
 		border: string;
 		borderRadius: number;
 	};
+
+	// Oaklin: extra CSS appended after the default note style
+	noteCustomCss?: string;
 }
 
 export interface ResourceEntity {

@@ -1,0 +1,116 @@
+# Oaklin: builds the Android app from the "oaklin" branch, merged with the latest
+# Joplin "dev" branch, and publishes the signed APK as a GitHub release.
+# See oaklin/README.md.
+name: oaklin-android
+on:
+  workflow_dispatch:
+  push:
+    branches: [oaklin]
+    paths-ignore: ['**.md']
+
+concurrency:
+  group: oaklin-android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository != 'laurent22/joplin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    steps:
+      - name: Check signing password
+        env:
+          OAKLIN_KEYSTORE_PASSWORD: ${{ secrets.OAKLIN_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$OAKLIN_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secret OAKLIN_KEYSTORE_PASSWORD fehlt (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update || true
+          sudo apt-get install -y libsecret-1-dev
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet || true
+          sudo rm -rf /usr/share/swift || true
+          sudo rm -rf /opt/ghc || true
+          sudo rm -rf /opt/hostedtoolcache/CodeQL || true
+          sudo rm -rf /usr/local/share/boost || true
+          sudo rm -rf /usr/local/share/powershell || true
+          docker system prune -af || true
+          df -h /
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '20'
+
+      - uses: actions/checkout@v6
+        with:
+          ref: oaklin
+          fetch-depth: 0
+
+      - name: Merge latest Joplin
+        run: |
+          git config user.name "Oaklin Build"
+          git config user.email "oaklin-build@users.noreply.github.com"
+          git remote add upstream https://github.com/laurent22/joplin.git
+          git fetch --no-tags upstream dev
+          if ! git merge --no-edit upstream/dev; then
+            git merge --abort || true
+            echo "::error::Die Oaklin-Änderungen lassen sich nicht automatisch mit dem neuesten Joplin zusammenführen. Bitte Claude Bescheid geben."
+            exit 1
+          fi
+          echo "JOPLIN_COMMIT=$(git rev-parse --short upstream/dev)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'yarn'
+
+      - uses: ./.github/workflows/shared/install-yarn
+
+      - name: Install
+        run: |
+          source "${GITHUB_WORKSPACE}/.github/scripts/retry.sh"
+          retry yarn install
+        env:
+          SKIP_ONENOTE_CONVERTER_BUILD: 1
+
+      - name: Set Oaklin version
+        run: |
+          cd packages/app-mobile/android/app
+          JOPLIN_VERSION=$(grep -oP 'versionName "\K[^"]+' build.gradle)
+          OAKLIN_VERSION="${JOPLIN_VERSION}-oaklin.${GITHUB_RUN_NUMBER}"
+          sed -i -E "s/versionCode [0-9]+/versionCode $((1000 + GITHUB_RUN_NUMBER))/" build.gradle
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"${OAKLIN_VERSION}\"/" build.gradle
+          echo "OAKLIN_VERSION=${OAKLIN_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Assemble Android release
+        env:
+          OAKLIN_KEYSTORE_PASSWORD: ${{ secrets.OAKLIN_KEYSTORE_PASSWORD }}
+        run: |
+          cd packages/app-mobile/android
+          ./gradlew assembleRelease \
+            -PreactNativeArchitectures=arm64-v8a \
+            -PJOPLIN_RELEASE_STORE_FILE="${GITHUB_WORKSPACE}/oaklin/oaklin-release.p12" \
+            -PJOPLIN_RELEASE_STORE_PASSWORD="$OAKLIN_KEYSTORE_PASSWORD" \
+            -PJOPLIN_RELEASE_KEY_ALIAS=oaklin \
+            -PJOPLIN_RELEASE_KEY_PASSWORD="$OAKLIN_KEYSTORE_PASSWORD"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="Oaklin-${OAKLIN_VERSION}.apk"
+          cp packages/app-mobile/android/app/build/outputs/apk/release/app-release.apk "$APK"
+          gh release create "oaklin-${GITHUB_RUN_NUMBER}" "$APK" \
+            --target "$GITHUB_SHA" \
+            --title "Oaklin ${OAKLIN_VERSION}" \
+            --notes "Gebaut aus Oaklin ${GITHUB_SHA::7} und Joplin ${JOPLIN_COMMIT}. Auf dem Handy die APK-Datei herunterladen und öffnen." \
+            --latest

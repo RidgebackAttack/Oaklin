@@ -114,10 +114,19 @@ const useStyles = ({ themeId, depth, selected, hasIcon }: StylesProps) => {
 
 				backgroundColor: selected ? theme.selectedColor : undefined,
 				paddingLeft: depth * 10 + theme.marginLeft,
+				...(theme.selectionAccentColor ? {
+					marginLeft: theme.marginExtraSmall,
+					marginRight: theme.marginExtraSmall,
+					borderRadius: 6,
+					borderLeftWidth: 3,
+					borderLeftColor: selected ? theme.selectionAccentColor : 'transparent',
+					paddingLeft: depth * 10 + theme.marginLeft - theme.marginExtraSmall - 3,
+				} : {}),
 			},
 			text: {
 				...theme.normalText,
 				paddingLeft: hasIcon ? iconMarginRight : 0,
+				fontWeight: theme.sideMenuBoldItems ? 'bold' : undefined,
 			},
 			toggleIcon: {
 				...theme.icon,
@@ -129,6 +138,7 @@ const useStyles = ({ themeId, depth, selected, hasIcon }: StylesProps) => {
 				paddingRight: theme.margin,
 				justifyContent: 'center',
 				backgroundColor: selected ? theme.selectedColor : undefined,
+				borderRadius: theme.selectionAccentColor ? 6 : undefined,
 			},
 		});
 	}, [themeId, selected, depth, hasIcon]);

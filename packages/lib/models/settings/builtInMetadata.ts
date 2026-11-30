@@ -105,6 +105,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 
 	const themeOptions = () => {
 		const output: Record<number, string> = {};
+		output[Setting.THEME_OAKTRAILS] = 'OakTrails';
 		output[Setting.THEME_LIGHT] = _('Light');
 		output[Setting.THEME_DARK] = _('Dark');
 		output[Setting.THEME_DRACULA] = _('Dracula');
@@ -1055,7 +1056,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 		},
 
 		theme: {
-			value: Setting.THEME_LIGHT,
+			value: Setting.THEME_OAKTRAILS,
 			type: SettingItemType.Int,
 			public: true,
 			appTypes: [AppType.Mobile, AppType.Desktop],
@@ -1082,7 +1083,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 		},
 
 		preferredLightTheme: {
-			value: Setting.THEME_LIGHT,
+			value: Setting.THEME_OAKTRAILS,
 			type: SettingItemType.Int,
 			public: true,
 			show: (settings) => {
