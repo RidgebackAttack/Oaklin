@@ -103,13 +103,23 @@ jobs:
             -PJOPLIN_RELEASE_KEY_ALIAS=oaklin \
             -PJOPLIN_RELEASE_KEY_PASSWORD="$OAKLIN_KEYSTORE_PASSWORD"
 
+      - name: Name APK
+        run: cp packages/app-mobile/android/app/build/outputs/apk/release/app-release.apk "Oaklin-${OAKLIN_VERSION}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Oaklin-${{ env.OAKLIN_VERSION }}
+          path: Oaklin-${{ env.OAKLIN_VERSION }}.apk
+          retention-days: 30
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK="Oaklin-${OAKLIN_VERSION}.apk"
-          cp packages/app-mobile/android/app/build/outputs/apk/release/app-release.apk "$APK"
+          # "upstream" points to laurent22/joplin, so the fork must be named explicitly
           gh release create "oaklin-${GITHUB_RUN_NUMBER}" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Oaklin ${OAKLIN_VERSION}" \
             --notes "Gebaut aus Oaklin ${GITHUB_SHA::7} und Joplin ${JOPLIN_COMMIT}. Auf dem Handy die APK-Datei herunterladen und öffnen." \
