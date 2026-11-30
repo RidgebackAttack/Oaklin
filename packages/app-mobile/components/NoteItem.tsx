@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { connect } from 'react-redux';
-import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo, DimensionValue } from 'react-native';
+import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo, DimensionValue, Image } from 'react-native';
 import Checkbox from './Checkbox';
 import Note from '@joplin/lib/models/Note';
 import time from '@joplin/lib/time';
@@ -22,6 +22,7 @@ import isSyncDisabledConflict from '@joplin/lib/services/noteList/isSyncDisabled
 import { noteIsLockedInShare } from '@joplin/lib/models/utils/readOnly';
 import { SvgXml } from 'react-native-svg';
 import plainTextExcerpt from '../utils/oaklin/plainTextExcerpt';
+import noteAttachments, { NoteAttachments } from '../utils/oaklin/noteAttachments';
 
 interface Props {
 	dispatch: Dispatch;
@@ -128,6 +129,60 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 			tileFooter: {
 				marginTop: 'auto',
 			},
+			cardRow: {
+				flexDirection: 'row',
+				alignItems: 'center',
+			},
+			listThumbnail: {
+				width: 52,
+				height: 52,
+				borderRadius: 10,
+				marginLeft: theme.marginMedium,
+				backgroundColor: theme.oddBackgroundColor,
+			},
+			tileThumbnail: {
+				width: '100%',
+				height: 72,
+				borderRadius: 10,
+				marginBottom: 6,
+				backgroundColor: theme.oddBackgroundColor,
+			},
+			documentBadge: {
+				width: 52,
+				height: 52,
+				borderRadius: 10,
+				marginLeft: theme.marginMedium,
+				backgroundColor: theme.oddBackgroundColor,
+				borderWidth: 1,
+				borderColor: theme.dividerColor,
+				alignItems: 'center',
+				justifyContent: 'center',
+			},
+			documentBadgeIcon: {
+				color: theme.color4,
+				fontSize: 20,
+			},
+			documentBadgeText: {
+				color: theme.color4,
+				fontSize: 10,
+				fontWeight: 'bold',
+			},
+			footerRow: {
+				flexDirection: 'row',
+				alignItems: 'center',
+				marginTop: 2,
+			},
+			attachmentIcon: {
+				color: theme.colorFaded,
+				fontSize: theme.fontSizeSmaller,
+				marginRight: 2,
+			},
+			footerText: {
+				color: theme.colorFaded,
+				fontSize: theme.fontSizeSmaller,
+				fontFamily: theme.appFontFamily,
+				flexShrink: 1,
+			},
 			listItemDivider,
 			listItemText,
 			titleRow: {
@@ -164,6 +219,7 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 			uncheckedOpacityStyle: { },
 			cardContent: {
 				flexShrink: 1,
+				flexGrow: 1,
 			},
 			excerptText: {
 				color: theme.colorFaded,
@@ -275,15 +331,19 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	const material3 = !!themeStyle(props.themeId).oaklinMaterial3;
 	const showExcerpt = (material3 || !!props.tileColumns) && !showLockIcon && !Number(note.encryption_applied);
 	const [excerpt, setExcerpt] = useState('');
+	const [attachments, setAttachments] = useState<NoteAttachments|null>(null);
 	useEffect(() => {
 		if (!showExcerpt || !note.id) {
 			setExcerpt('');
+			setAttachments(null);
 			return () => {};
 		}
 		let cancelled = false;
 		void (async () => {
 			const body = await Note.bodyExcerpt(note.id);
 			if (!cancelled) setExcerpt(plainTextExcerpt(body));
+			const files = await noteAttachments(note.id, note.updated_time);
+			if (!cancelled) setAttachments(files.count ? files : null);
 		})();
 		return () => {
 			cancelled = true;
@@ -313,6 +373,16 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	const showDate = (material3 || tile) && !!note.user_updated_time;
 	const footerText = [props.folderTitle, showDate ? time.formatMsToLocal(note.user_updated_time) : ''].filter(t => !!t).join(' · ');
 
+	const tileImage = tile && attachments?.imagePath ? <Image source={{ uri: attachments.imagePath }} style={styles.tileThumbnail} resizeMode='cover' /> : null;
+	const listPreview = tile || !attachments ? null : attachments.imagePath ? (
+		<Image source={{ uri: attachments.imagePath }} style={styles.listThumbnail} resizeMode='cover' />
+	) : attachments.documentLabel ? (
+		<View style={styles.documentBadge}>
+			<Icon name='ionicon document-text-outline' style={styles.documentBadgeIcon} accessibilityLabel={null} />
+			<Text style={styles.documentBadgeText}>{attachments.documentLabel}</Text>
+		</View>
+	) : null;
+
 	const pressableProps = {
 		style: isTodo ? styles.listItemPressableWithCheckbox : styles.listItemPressableWithoutCheckbox,
 		accessibilityHint: props.noteSelectionEnabled ? '' : _('Opens note'),
@@ -331,17 +401,24 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 				onPress={onPress}
 				beforePressable={todoCheckbox}
 			>
-				<View style={tile ? styles.tileContent : styles.cardContent}>
-					{showSyncDisabledIcon || showLockIcon || props.pinned ? (
-						<View style={styles.titleRow}>
-							{showSyncDisabledIcon && <Icon name='ionicon cloud-offline-outline' style={styles.syncDisabledIcon} accessibilityLabel={_('Local only')} />}
-							{showLockIcon && <Icon name='fas fa-lock' style={styles.lockIcon} accessibilityLabel={_('Locked')} />}
-							{titleElement}
-							{props.pinned && <SvgXml xml={pinnedAcornSvg} width={12} height={15} style={styles.pinnedIcon} accessibilityLabel={_('Pinned')}/>}
-						</View>
-					) : titleElement}
-					{!!excerpt && <Text style={styles.excerptText} numberOfLines={tile ? 5 : 2}>{excerpt}</Text>}
-					{!!footerText && <Text style={[styles.dateText, tile ? styles.tileFooter : null]} numberOfLines={1}>{footerText}</Text>}
+				<View style={tile ? styles.tileContent : styles.cardRow}>
+					<View style={tile ? styles.tileContent : styles.cardContent}>
+						{tileImage}
+						{showSyncDisabledIcon || showLockIcon || props.pinned ? (
+							<View style={styles.titleRow}>
+								{showSyncDisabledIcon && <Icon name='ionicon cloud-offline-outline' style={styles.syncDisabledIcon} accessibilityLabel={_('Local only')} />}
+								{showLockIcon && <Icon name='fas fa-lock' style={styles.lockIcon} accessibilityLabel={_('Locked')} />}
+								{titleElement}
+								{props.pinned && <SvgXml xml={pinnedAcornSvg} width={12} height={15} style={styles.pinnedIcon} accessibilityLabel={_('Pinned')}/>}
+							</View>
+						) : titleElement}
+						{!!excerpt && <Text style={styles.excerptText} numberOfLines={tile ? (tileImage ? 2 : 5) : 2}>{excerpt}</Text>}
+						{(!!footerText || !!attachments) && <View style={[styles.footerRow, tile ? styles.tileFooter : null]}>
+							{!!attachments && <Icon name='ionicon attach' style={styles.attachmentIcon} accessibilityLabel={_('Attachments')} />}
+							<Text style={styles.footerText} numberOfLines={1}>{[attachments && attachments.count > 1 ? `${attachments.count}` : '', footerText].filter(t => !!t).join(' · ')}</Text>
+						</View>}
+					</View>
+					{listPreview}
 				</View>
 			</MultiTouchableOpacity>
 		</View>
