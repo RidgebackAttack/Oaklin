@@ -181,7 +181,8 @@ export default class Synchronizer {
 
 	public maxResourceSize() {
 		if (this.maxResourceSize_ !== null) return this.maxResourceSize_;
-		return this.appType_ === AppType.Mobile ? 100 * 1000 * 1000 : Infinity;
+		// Oaklin: raised from 100 MB to the Joplin Server hard limit (250 MB)
+		return this.appType_ === AppType.Mobile ? 250 * 1000 * 1000 : Infinity;
 	}
 
 	public setShareService(v: ShareService) {

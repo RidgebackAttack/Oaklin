@@ -9,6 +9,7 @@ Oaklin ist die OakTrails-Version der Joplin-Android-App. Sie läuft neben der of
 - Schrift Tinos (gleich breit wie Times New Roman) in der App und in der Notizansicht.
 - Notizansicht mit dem OakTrails-Notizstil (`note-style.css`, entspricht der `userstyle.css` vom Desktop).
 - Eigener Name, eigenes App-Symbol (Eiche aus dem Banner).
+- Anhänge bis 250 MB werden aufs Handy geladen (Joplin: 100 MB). Das entspricht der festen Obergrenze von Joplin Server. Falls die App bei großen Anhängen abstürzt, diese Änderung in `packages/lib/Synchronizer.ts` (`maxResourceSize`) zurücknehmen.
 
 Alle Änderungen sind bewusst klein gehalten, damit neue Joplin-Versionen sich ohne Konflikte übernehmen lassen.
 
