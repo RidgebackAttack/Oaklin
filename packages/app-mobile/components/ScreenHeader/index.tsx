@@ -183,6 +183,15 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				color: theme.color,
 				fontWeight: 'bold',
 			},
+			titleWithIndicator: {
+				flex: 1,
+				flexDirection: 'row',
+				alignItems: 'center',
+			},
+			titleTextShrink: {
+				flex: 0,
+				flexShrink: 1,
+			},
 			titleText: {
 				flex: 1,
 				textAlignVertical: 'center',
@@ -642,13 +651,24 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
 				return (
 					<>
-						<Text
-							ellipsizeMode={'tail'}
-							numberOfLines={1}
-							style={this.styles().titleText}
-							accessibilityRole='header'
-						>{title}</Text>
-						{syncIndicator}
+						{syncIndicator ? (
+							<View style={this.styles().titleWithIndicator}>
+								<Text
+									ellipsizeMode={'tail'}
+									numberOfLines={1}
+									style={[this.styles().titleText, this.styles().titleTextShrink]}
+									accessibilityRole='header'
+								>{title}</Text>
+								{syncIndicator}
+							</View>
+						) : (
+							<Text
+								ellipsizeMode={'tail'}
+								numberOfLines={1}
+								style={this.styles().titleText}
+								accessibilityRole='header'
+							>{title}</Text>
+						)}
 						{hideableAfterTitleComponents}
 					</>
 				);
