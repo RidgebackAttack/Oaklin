@@ -1,6 +1,8 @@
 import Note from '@joplin/lib/models/Note';
 import Resource from '@joplin/lib/models/Resource';
 import { ResourceEntity } from '@joplin/lib/services/database/types';
+import Setting from '@joplin/lib/models/Setting';
+import { NativeModules, Platform } from 'react-native';
 
 export interface NoteAttachments {
 	count: number;
@@ -17,6 +19,18 @@ const isImage = (resource: ResourceEntity) => (resource.mime ?? '').startsWith('
 const extensionOf = (resource: ResourceEntity) => {
 	const ext = resource.file_extension || (resource.title ?? '').split('.').pop() || '';
 	return ext.length && ext.length <= 5 ? ext.toUpperCase() : 'DATEI';
+};
+
+const pdfThumbnail = async (resource: ResourceEntity) => {
+	const renderer = NativeModules.OaklinPdfThumbnail;
+	if (Platform.OS !== 'android' || !renderer) return null;
+	try {
+		const output = `${Setting.value('cacheDir')}/oaklin-pdf-thumbnails/${resource.id}-${resource.updated_time}.jpg`;
+		const path: string = await renderer.renderFirstPage(Resource.fullPath(resource), output, 240);
+		return `file://${path}`;
+	} catch {
+		return null;
+	}
 };
 
 const noteAttachments = async (noteId: string, updatedTime: number) => {
@@ -42,6 +56,11 @@ const noteAttachments = async (noteId: string, updatedTime: number) => {
 			waitingForImage = true;
 		}
 		const firstDocument = resources.find(r => !isImage(r));
+		if (!imagePath) {
+			const pdf = resources.find(r => r.mime === 'application/pdf');
+			if (pdf && await Resource.isReady(pdf)) imagePath = await pdfThumbnail(pdf);
+			else if (pdf) waitingForImage = true;
+		}
 		result = {
 			count: resources.length,
 			imagePath,

@@ -11,7 +11,7 @@ Oaklin ist die OakTrails-Version der Joplin-Android-App. Sie läuft neben der of
 - Drehendes Sync-Symbol in der Kopfzeile (Notizliste und Notiz), solange synchronisiert wird.
 - Einstellungen → Darstellung → „Notizliste“: Liste oder quadratische Kacheln nebeneinander (Spaltenzahl richtet sich nach der Breite).
 - In „Alle Notizen“ steht bei jeder Notiz das Notizbuch, in dem sie liegt.
-- Notizen mit Anhängen zeigen eine Büroklammer (mit Anzahl ab zwei) und eine kleine Vorschau: das erste Bild bzw. bei Dokumenten ein Symbol mit Dateiendung. In der Kachelansicht steht das Bild oben auf der Kachel.
+- Notizen mit Anhängen zeigen eine Büroklammer (mit Anzahl ab zwei) und eine kleine Vorschau: das erste Bild, sonst die erste Seite eines PDFs (gerendert mit Androids PdfRenderer, `android/app/src/main/java/net/cozic/joplin/oaklin/PdfThumbnailPackage.java`, zwischengespeichert im Cache-Ordner), sonst ein Symbol mit Dateiendung. In der Kachelansicht steht das Bild oben auf der Kachel.
 - Unternotizbücher haben in der Seitenleiste einen kleinen Winkel (└) vor dem Namen.
 - Einstellungen → Darstellung → „Seitenleiste immer anzeigen“: die Seitenleiste bleibt in der Notizliste stehen, statt sich auszublenden.
 - Editor im OakTrails-Stil: Tinos im Markdown- und im Rich-Text-Editor, größerer Titel ohne Trennlinie, abgerundete Werkzeugleiste in Waldgrün.
