@@ -2105,6 +2105,7 @@ packages/lib/themes/dracula.js
 packages/lib/themes/light.js
 packages/lib/themes/nord.js
 packages/lib/themes/oakTrails.js
+packages/lib/themes/oakTrailsNight.js
 packages/lib/themes/oakTrailsNoteCss.js
 packages/lib/themes/oledDark.js
 packages/lib/themes/solarizedDark.js

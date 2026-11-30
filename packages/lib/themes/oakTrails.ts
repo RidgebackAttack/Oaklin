@@ -69,6 +69,7 @@ const theme: Theme = {
 	selectionAccentColor: '#2f5d43',
 	appFontFamily: 'Tinos',
 	noteCustomCss: oakTrailsNoteCss,
+	oaklinMaterial3: true,
 };
 
 export default theme;

@@ -73,6 +73,11 @@ const useStyles = ({ themeId, isLeftMenu, menuWidth, menuOpenFraction }: UseStyl
 			},
 			menuWrapper: {
 				backgroundColor: theme.backgroundColor,
+				...(theme.oaklinMaterial3 && isLeftMenu === !I18nManager.isRTL ? {
+					borderTopRightRadius: 24,
+					borderBottomRightRadius: 24,
+					overflow: 'hidden' as const,
+				} : {}),
 
 				position: 'absolute',
 				top: 0,

@@ -81,4 +81,5 @@ export interface Theme {
 	selectionAccentColor?: string;
 	appFontFamily?: string;
 	noteCustomCss?: string;
+	oaklinMaterial3?: boolean;
 }

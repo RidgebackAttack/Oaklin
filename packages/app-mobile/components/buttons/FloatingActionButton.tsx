@@ -33,6 +33,9 @@ interface ActionButtonProps {
 	// Can return a Promise to simplify unit testing
 	onAccessibilityAction?: (event: AccessibilityActionEvent)=> void|Promise<void>;
 	accessibilityHint?: string;
+
+	// Oaklin: show the label next to the icon (extended FAB) in themes that enable it
+	showLabel?: boolean;
 }
 
 // Returns a render function compatible with React Native Paper.
@@ -77,9 +80,10 @@ const useMenuMarginBottom = (buttonContainerRef: RefObject<View>, themeId: numbe
 
 interface StylesProps {
 	menuMarginBottom: number;
+	margin: number;
 }
 
-const useStyles = ({ menuMarginBottom }: StylesProps) => {
+const useStyles = ({ menuMarginBottom, margin }: StylesProps) => {
 	return useMemo(() => {
 		return StyleSheet.create({
 			menu: {
@@ -89,14 +93,14 @@ const useStyles = ({ menuMarginBottom }: StylesProps) => {
 			},
 			buttonContainer: {
 				position: 'absolute',
-				bottom: 10,
-				right: 10,
+				bottom: margin,
+				right: margin,
 			},
 			button: {
 				alignSelf: 'flex-end',
 			},
 		});
-	}, [menuMarginBottom]);
+	}, [menuMarginBottom, margin]);
 };
 
 const FloatingActionButton = (props: ActionButtonProps) => {
@@ -125,11 +129,13 @@ const FloatingActionButton = (props: ActionButtonProps) => {
 	const buttonContainerRef = useRef<View|null>(null);
 
 	const { menuMarginBottom, onMenuContainerLayout } = useMenuMarginBottom(buttonContainerRef, props.themeId);
-	const styles = useStyles({ menuMarginBottom });
+	const theme = themeStyle(props.themeId);
+	const styles = useStyles({ menuMarginBottom, margin: theme.oaklinMaterial3 ? 16 : 10 });
 
 	const menuButton = <FAB
 		ref={mainButtonRef}
 		icon={open ? openIcon : closedIcon}
+		label={props.showLabel && theme.oaklinMaterial3 && !open ? label : undefined}
 		accessibilityLabel={label}
 		onPress={props.mainButton?.onPress ?? onMenuToggled}
 		style={styles.button}

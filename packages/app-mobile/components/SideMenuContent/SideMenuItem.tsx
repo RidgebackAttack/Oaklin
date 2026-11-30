@@ -29,7 +29,7 @@ type Props = {
 const SideMenuItem: React.FC<Props> = ({
 	icon, text, textStyle, touchableProps, toggleState, themeId, onToggle, selected, depth,
 }) => {
-	const styles = useStyles({ themeId, depth, selected, hasIcon: !!icon });
+	const styles = useStyles({ themeId, depth, selected, hasIcon: !!icon, hasToggle: toggleState !== ToggleState.Hidden });
 
 	let toggleButton: React.ReactNode|null = null;
 	if (toggleState !== ToggleState.Hidden) {
@@ -90,9 +90,10 @@ interface StylesProps {
 	depth: number;
 	selected: boolean;
 	hasIcon: boolean;
+	hasToggle: boolean;
 }
 
-const useStyles = ({ themeId, depth, selected, hasIcon }: StylesProps) => {
+const useStyles = ({ themeId, depth, selected, hasIcon, hasToggle }: StylesProps) => {
 	return React.useMemo(() => {
 		const theme = themeStyle(themeId);
 		const iconMarginRight = depth === 0 ? theme.marginSmall : theme.marginExtraSmall;
@@ -116,8 +117,11 @@ const useStyles = ({ themeId, depth, selected, hasIcon }: StylesProps) => {
 				paddingLeft: depth * 10 + theme.marginLeft,
 				...(theme.selectionAccentColor ? {
 					marginLeft: theme.marginExtraSmall,
-					marginRight: theme.marginExtraSmall,
-					borderRadius: 6,
+					marginRight: hasToggle ? 0 : theme.marginSmall,
+					borderTopLeftRadius: 6,
+					borderBottomLeftRadius: 6,
+					borderTopRightRadius: hasToggle ? 0 : 21,
+					borderBottomRightRadius: hasToggle ? 0 : 21,
 					borderLeftWidth: 3,
 					borderLeftColor: selected ? theme.selectionAccentColor : 'transparent',
 					paddingLeft: depth * 10 + theme.marginLeft - theme.marginExtraSmall - 3,
@@ -138,10 +142,14 @@ const useStyles = ({ themeId, depth, selected, hasIcon }: StylesProps) => {
 				paddingRight: theme.margin,
 				justifyContent: 'center',
 				backgroundColor: selected ? theme.selectedColor : undefined,
-				borderRadius: theme.selectionAccentColor ? 6 : undefined,
+				...(theme.selectionAccentColor ? {
+					marginRight: theme.marginSmall,
+					borderTopRightRadius: 21,
+					borderBottomRightRadius: 21,
+				} : {}),
 			},
 		});
-	}, [themeId, selected, depth, hasIcon]);
+	}, [themeId, selected, depth, hasIcon, hasToggle]);
 };
 
 export default SideMenuItem;

@@ -78,6 +78,7 @@ const NewNoteButton: React.FC<Props> = () => {
 			label: _('Add new'),
 		}}
 		menuContent={menuContent}
+		showLabel={true}
 		accessibilityActions={accessibilityActions}
 		onAccessibilityAction={onAccessibilityAction}
 	/>;

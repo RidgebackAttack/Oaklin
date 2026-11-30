@@ -7,6 +7,7 @@ import theme_nord from './themes/nord';
 import theme_aritimDark from './themes/aritimDark';
 import theme_oledDark from './themes/oledDark';
 import theme_oakTrails from './themes/oakTrails';
+import theme_oakTrailsNight from './themes/oakTrailsNight';
 import Setting from './models/Setting';
 import { Theme, ThemeAppearance } from './themes/type';
 
@@ -22,6 +23,7 @@ const themes: Record<number, Theme> = {
 	[Setting.THEME_ARITIM_DARK]: theme_aritimDark,
 	[Setting.THEME_OLED_DARK]: theme_oledDark,
 	[Setting.THEME_OAKTRAILS]: theme_oakTrails,
+	[Setting.THEME_OAKTRAILS_NIGHT]: theme_oakTrailsNight,
 };
 
 export function themeById(themeId: number) {

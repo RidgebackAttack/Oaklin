@@ -20,15 +20,16 @@ const useStyles = (themeId: number) => {
 		const theme = themeStyle(themeId);
 		return StyleSheet.create({
 			searchContainer: {
-				borderWidth: 2,
-				borderColor: theme.dividerColor,
-				backgroundColor: theme.backgroundColor,
+				borderWidth: theme.oaklinMaterial3 ? 1 : 2,
+				borderColor: theme.oaklinMaterial3 ? 'transparent' : theme.dividerColor,
+				backgroundColor: theme.oaklinMaterial3 ? theme.raisedBackgroundColor : theme.backgroundColor,
 				margin: theme.margin,
-				borderRadius: theme.borderRadius,
+				borderRadius: theme.oaklinMaterial3 ? 28 : theme.borderRadius,
 			},
 			searchTextInput: {
 				color: theme.color,
 				fontSize: theme.fontSize,
+				fontFamily: theme.appFontFamily,
 			},
 		});
 	}, [themeId]);

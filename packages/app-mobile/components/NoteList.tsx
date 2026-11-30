@@ -87,11 +87,14 @@ class NoteListComponent extends Component<NoteListProps> {
 		// `enableEmptySections` is to fix this warning: https://github.com/FaridSafi/react-native-gifted-listview/issues/39
 
 		if (this.props.items.length) {
+			const theme = themeStyle(this.props.themeId);
 			return <FlatList
 				ref={ref => { this.rootRef_ = ref; }}
 				data={this.props.items}
 				renderItem={({ item, index }) => <NoteItem note={item} index={index} />}
 				keyExtractor={item => item.id}
+				style={theme.oaklinMaterial3 ? { backgroundColor: theme.oddBackgroundColor } : undefined}
+				contentContainerStyle={theme.oaklinMaterial3 ? { paddingTop: 4, paddingBottom: 96 } : undefined}
 			/>;
 		} else {
 			if (!Folder.atLeastOneRealFolderExists(this.props.folders)) {

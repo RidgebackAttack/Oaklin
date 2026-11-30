@@ -35,8 +35,10 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 	return useMemo(() => {
 		const theme = themeStyle(themeId);
 
+		const material3 = !!theme.oaklinMaterial3;
+
 		const listItemDivider: ViewStyle = {
-			borderTopWidth: showTopBorder ? 1 : 0,
+			borderTopWidth: showTopBorder && !material3 ? 1 : 0,
 			borderTopColor: theme.dividerColor,
 			marginLeft: theme.marginLeft,
 			marginRight: theme.marginRight,
@@ -45,14 +47,23 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 		const selectionWrapper: ViewStyle = {
 			flexDirection: 'row',
 			// backgroundColor: theme.backgroundColor,
+			...(material3 ? {
+				marginHorizontal: theme.marginMedium,
+				marginVertical: 4,
+				borderRadius: 16,
+				borderWidth: 1,
+				borderColor: theme.dividerColor,
+				backgroundColor: theme.backgroundColor,
+				overflow: 'hidden' as const,
+			} : {}),
 		};
 
 		const listItemPressable: ViewStyle = {
 			flexGrow: 1,
 			flexShrink: 1,
 			alignSelf: 'stretch',
-			paddingTop: theme.marginTop,
-			paddingBottom: theme.marginBottom,
+			paddingTop: material3 ? theme.marginMedium : theme.marginTop,
+			paddingBottom: material3 ? theme.marginMedium : theme.marginBottom,
 		};
 		const listItemPressableWithCheckbox: ViewStyle = {
 			...listItemPressable,
@@ -68,6 +79,8 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 			flexShrink: 1,
 			color: theme.color,
 			fontSize: theme.fontSize,
+			fontFamily: theme.appFontFamily,
+			fontWeight: material3 ? 'bold' : undefined,
 		};
 
 		const listItemTextWithCheckbox = { ...listItemText };
@@ -75,9 +88,13 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 		const selectionWrapperSelected = { ...selectionWrapper };
 		selectionWrapperSelected.backgroundColor = theme.selectedColor;
 		selectionWrapperSelected.borderColor = theme.selectedColor;
-		selectionWrapperSelected.borderTopWidth = 1;
-		selectionWrapperSelected.borderBottomWidth = 1;
-		selectionWrapperSelected.marginVertical = -1;
+		if (material3) {
+			selectionWrapperSelected.borderColor = theme.selectionAccentColor ?? theme.selectedColor;
+		} else {
+			selectionWrapperSelected.borderTopWidth = 1;
+			selectionWrapperSelected.borderBottomWidth = 1;
+			selectionWrapperSelected.marginVertical = -1;
+		}
 
 		return StyleSheet.create({
 			listItemDivider,
@@ -114,6 +131,15 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 				opacity: 0.4,
 			},
 			uncheckedOpacityStyle: { },
+			cardContent: {
+				flexShrink: 1,
+			},
+			dateText: {
+				color: theme.colorFaded,
+				fontSize: theme.fontSizeSmaller,
+				fontFamily: theme.appFontFamily,
+				marginTop: 2,
+			},
 		});
 	}, [themeId, showTopBorder]);
 };
@@ -225,6 +251,7 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	/> : null;
 
 	const titleElement = <Text style={listItemTextStyle}>{displayedNoteTitle}</Text>;
+	const showDate = !!themeStyle(props.themeId).oaklinMaterial3 && !!note.user_updated_time;
 
 	const pressableProps = {
 		style: isTodo ? styles.listItemPressableWithCheckbox : styles.listItemPressableWithoutCheckbox,
@@ -244,13 +271,16 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 				onPress={onPress}
 				beforePressable={todoCheckbox}
 			>
-				{showSyncDisabledIcon || showLockIcon ? (
-					<View style={styles.titleRow}>
-						{showSyncDisabledIcon && <Icon name='ionicon cloud-offline-outline' style={styles.syncDisabledIcon} accessibilityLabel={_('Local only')} />}
-						{showLockIcon && <Icon name='fas fa-lock' style={styles.lockIcon} accessibilityLabel={_('Locked')} />}
-						{titleElement}
-					</View>
-				) : titleElement}
+				<View style={styles.cardContent}>
+					{showSyncDisabledIcon || showLockIcon ? (
+						<View style={styles.titleRow}>
+							{showSyncDisabledIcon && <Icon name='ionicon cloud-offline-outline' style={styles.syncDisabledIcon} accessibilityLabel={_('Local only')} />}
+							{showLockIcon && <Icon name='fas fa-lock' style={styles.lockIcon} accessibilityLabel={_('Locked')} />}
+							{titleElement}
+						</View>
+					) : titleElement}
+					{showDate && <Text style={styles.dateText}>{time.formatMsToLocal(note.user_updated_time)}</Text>}
+				</View>
 			</MultiTouchableOpacity>
 		</View>
 	);

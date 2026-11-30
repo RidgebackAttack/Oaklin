@@ -107,6 +107,8 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 		this.cachedStyles = {};
 
 		const theme = themeStyle(themeId);
+		const material3 = !!theme.oaklinMaterial3;
+		const headerBackgroundColor = material3 ? theme.oddBackgroundColor : theme.backgroundColor;
 
 		const styleObject: Record<string, ViewStyle | TextStyle | ImageStyle> = {
 			outerContainer: {
@@ -115,9 +117,9 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			innerContainer: {
 				flexDirection: 'row',
 				alignItems: 'center',
-				backgroundColor: theme.backgroundColor,
+				backgroundColor: headerBackgroundColor,
 				borderBottomColor: theme.dividerColor,
-				borderBottomWidth: 1,
+				borderBottomWidth: material3 ? 0 : 1,
 				// 2026-08-28: Including a fully transparent shadow avoids a crash on iOS when opening settings:
 				shadowColor: '#000',
 				shadowOpacity: 0,
@@ -129,7 +131,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			sideMenuButton: {
 				flex: 1,
 				alignItems: 'center',
-				backgroundColor: theme.backgroundColor,
+				backgroundColor: headerBackgroundColor,
 				paddingLeft: theme.marginLeft,
 				paddingRight: 5,
 				marginRight: 2,
@@ -138,7 +140,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			},
 			iconButton: {
 				flex: 1,
-				backgroundColor: theme.backgroundColor,
+				backgroundColor: headerBackgroundColor,
 				paddingLeft: 10,
 				paddingRight: 10,
 				paddingTop: PADDING_V,
@@ -185,13 +187,14 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				marginLeft: 10,
 				color: theme.color,
 				fontWeight: 'bold',
-				fontSize: theme.fontSizeLarger,
+				fontSize: material3 ? 22 : theme.fontSizeLarger,
+				fontFamily: theme.appFontFamily,
 				paddingTop: 15,
 				paddingBottom: 15,
 			},
 			viewToggleButton: {
 				flex: 1,
-				backgroundColor: theme.backgroundColor,
+				backgroundColor: headerBackgroundColor,
 				paddingLeft: 10,
 				paddingRight: 10,
 				paddingTop: PADDING_V,

@@ -2,7 +2,8 @@ import * as React from 'react';
 import { useMemo, useEffect, useCallback, useContext, useState } from 'react';
 import { Easing, Animated, Text, StyleSheet, ScrollView, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import oaklinLogoSvg, { oaklinHillsSvg } from './oaklinLogoSvg';
+import oaklinLogoSvg, { oaklinHillsSvg, oaklinHillsNightSvg, oaklinLogoNightSvg } from './oaklinLogoSvg';
+import { ThemeAppearance } from '@joplin/lib/themes/type';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import Folder from '@joplin/lib/models/Folder';
@@ -474,7 +475,7 @@ const SideMenuContentComponent = (props: Props) => {
 
 	const style = {
 		flex: 1,
-		borderRightWidth: 1,
+		borderRightWidth: theme.oaklinMaterial3 ? 0 : 1,
 		borderRightColor: theme.dividerColor,
 		backgroundColor: theme.sideMenuBackgroundColor ?? theme.backgroundColor,
 	};
@@ -482,12 +483,12 @@ const SideMenuContentComponent = (props: Props) => {
 	return (
 		<View style={style}>
 			<View style={{ flex: 1 }}>
-				{theme.sideMenuShowLogo ? <View style={styles_.logo} accessibilityLabel='Oaklin'><SvgXml xml={oaklinLogoSvg} width='100%' height={56}/></View> : null}
+				{theme.sideMenuShowLogo ? <View style={styles_.logo} accessibilityLabel='Oaklin'><SvgXml xml={theme.appearance === ThemeAppearance.Dark ? oaklinLogoNightSvg : oaklinLogoSvg} width='100%' height={56}/></View> : null}
 				<ScrollView scrollsToTop={false} style={styles_.menu}>
 					{items}
 				</ScrollView>
 				{renderBottomPanel()}
-				{theme.sideMenuShowLandscape ? <SvgXml xml={oaklinHillsSvg} width='100%' height={72} accessibilityElementsHidden={true} importantForAccessibility='no-hide-descendants'/> : null}
+				{theme.sideMenuShowLandscape ? <SvgXml xml={theme.appearance === ThemeAppearance.Dark ? oaklinHillsNightSvg : oaklinHillsSvg} width='100%' height={72} accessibilityElementsHidden={true} importantForAccessibility='no-hide-descendants'/> : null}
 			</View>
 			<BottomDrawerMenu
 				visible={folderMenuVisible}
