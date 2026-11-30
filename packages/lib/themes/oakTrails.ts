@@ -64,6 +64,7 @@ const theme: Theme = {
 
 	sideMenuBackgroundColor: '#e6eee7',
 	sideMenuShowLogo: true,
+	sideMenuShowLandscape: true,
 	sideMenuBoldItems: true,
 	selectionAccentColor: '#2f5d43',
 	appFontFamily: 'Tinos',

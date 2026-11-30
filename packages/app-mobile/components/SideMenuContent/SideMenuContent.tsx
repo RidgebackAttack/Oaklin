@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useMemo, useEffect, useCallback, useContext, useState } from 'react';
 import { Easing, Animated, Text, StyleSheet, ScrollView, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import oaklinLogoSvg from './oaklinLogoSvg';
+import oaklinLogoSvg, { oaklinHillsSvg } from './oaklinLogoSvg';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import Folder from '@joplin/lib/models/Folder';
@@ -487,6 +487,7 @@ const SideMenuContentComponent = (props: Props) => {
 					{items}
 				</ScrollView>
 				{renderBottomPanel()}
+				{theme.sideMenuShowLandscape ? <SvgXml xml={oaklinHillsSvg} width='100%' height={72} accessibilityElementsHidden={true} importantForAccessibility='no-hide-descendants'/> : null}
 			</View>
 			<BottomDrawerMenu
 				visible={folderMenuVisible}

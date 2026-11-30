@@ -76,6 +76,7 @@ export interface Theme {
 	// Oaklin: optional branding, only set by the OakTrails theme
 	sideMenuBackgroundColor?: string;
 	sideMenuShowLogo?: boolean;
+	sideMenuShowLandscape?: boolean;
 	sideMenuBoldItems?: boolean;
 	selectionAccentColor?: string;
 	appFontFamily?: string;
