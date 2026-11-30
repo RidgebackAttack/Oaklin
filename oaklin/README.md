@@ -25,7 +25,7 @@ Alle Änderungen sind bewusst klein gehalten, damit neue Joplin-Versionen sich o
 Der Ablauf `.github/workflows/oaklin-android.yml` baut die App auf GitHub:
 
 1. Er nimmt den Branch `oaklin` und führt den neuesten Stand von Joplin (`laurent22/joplin`, Branch `dev`) hinein.
-2. Er baut die App für 64-Bit-ARM-Handys und signiert sie.
+2. Er baut die App nur für 64-Bit-ARM-Handys (das hält die APK klein) und signiert sie.
 3. Er veröffentlicht die APK als Release („Releases“ auf der Repository-Seite).
 
 Der Ablauf startet bei jeder Änderung am Branch `oaklin` und von Hand unter „Actions → oaklin-android → Run workflow“. Ein neuer Lauf holt dabei automatisch die neueste Joplin-Version dazu.
