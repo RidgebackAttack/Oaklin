@@ -7,14 +7,42 @@ on:
   push:
     branches: [oaklin]
     paths-ignore: ['**.md']
+  # Weekly rebuild with the latest Joplin (Sunday night, German time)
+  schedule:
+    - cron: '23 2 * * 0'
 
 concurrency:
   group: oaklin-android
   cancel-in-progress: true
 
 jobs:
-  build:
+  check:
     if: github.repository != 'laurent22/joplin'
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.compare.outputs.needed }}
+    steps:
+      - name: Compare Joplin version with the latest release
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          JOPLIN=$(gh api repos/laurent22/joplin/commits/dev --jq '.sha[0:7]')
+          NOTES=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.body' || true)
+          if echo "$NOTES" | grep -q "Joplin $JOPLIN"; then
+            echo "Joplin $JOPLIN ist schon in der letzten Version, kein neuer Build."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     permissions:
