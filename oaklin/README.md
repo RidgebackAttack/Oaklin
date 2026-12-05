@@ -37,4 +37,4 @@ Der Ablauf `.github/workflows/oaklin-android.yml` baut die App auf GitHub:
 2. Er baut die App nur für 64-Bit-ARM-Handys (das hält die APK klein) und signiert sie.
 3. Er veröffentlicht die APK als Release („Releases“ auf der Repository-Seite).
 
-Der Ablauf startet bei jeder Änderung am Branch `oaklin`, von Hand unter „Actions → oaklin-android → Run workflow“ und automatisch jede Nacht von Samstag auf Sonntag (02:23 UTC). Der wöchentliche Lauf baut nur, wenn es seit der letzten Version neue Joplin-Änderungen gibt. Ein neuer Lauf holt dabei automatisch die neueste Joplin-Version dazu.
+Der Ablauf startet bei jeder Änderung am Branch `oaklin`, von Hand unter „Actions → oaklin-android → Run workflow“ und automatisch jede Nacht von Samstag auf Sonntag (02:23 UTC). Der wöchentliche Lauf baut nur, wenn es seit der letzten Version neue Joplin-Änderungen gibt. Die Versionshinweise (in Obtainium sichtbar) listen die Oaklin-Änderungen und die Joplin-Änderungen fürs Handy (Commits mit „Mobile:“, „Android:“ oder „All:“) seit der vorigen Version. Ein neuer Lauf holt dabei automatisch die neueste Joplin-Version dazu.

@@ -84,17 +84,44 @@ jobs:
           fetch-depth: 0
 
       - name: Merge latest Joplin
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Oaklin Build"
           git config user.email "oaklin-build@users.noreply.github.com"
           git remote add upstream https://github.com/laurent22/joplin.git
           git fetch --no-tags upstream dev
+
+          # Changelog for the release notes, compared with the previous release
+          NOTES="$RUNNER_TEMP/notes.md"
+          PREV_BODY=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.body' || true)
+          PREV_OAKLIN=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.target_commitish' || true)
+          PREV_JOPLIN=$(echo "$PREV_BODY" | grep -o 'Joplin [0-9a-f]\{7,\}' | head -1 | cut -d' ' -f2)
+          {
+            if [ -n "$PREV_OAKLIN" ] && git cat-file -e "$PREV_OAKLIN^{commit}" 2>/dev/null; then
+              OAKLIN_CHANGES=$(git log --no-merges --format='- %s' "$PREV_OAKLIN..HEAD" | sed 's/^- Oaklin: /- /')
+              if [ -n "$OAKLIN_CHANGES" ]; then
+                echo "### Neu in Oaklin"
+                echo "$OAKLIN_CHANGES"
+                echo
+              fi
+            fi
+            if [ -n "$PREV_JOPLIN" ] && git cat-file -e "$PREV_JOPLIN^{commit}" 2>/dev/null; then
+              JOPLIN_CHANGES=$(git log --no-merges --format='- %s' "$PREV_JOPLIN..upstream/dev" | grep -E '^- (Mobile|Android|All):' || true)
+              OTHER_COUNT=$(git log --no-merges --format='%s' "$PREV_JOPLIN..upstream/dev" | grep -vcE '^(Mobile|Android|All):' || true)
+              echo "### Neu von Joplin (Handy)"
+              if [ -n "$JOPLIN_CHANGES" ]; then echo "$JOPLIN_CHANGES"; else echo "- keine App-Änderungen"; fi
+              echo "- dazu $OTHER_COUNT Änderungen an Desktop, Server, Abhängigkeiten oder Wartung"
+              echo
+            fi
+          } > "$NOTES"
           if ! git merge --no-edit upstream/dev; then
             git merge --abort || true
             echo "::error::Die Oaklin-Änderungen lassen sich nicht automatisch mit dem neuesten Joplin zusammenführen. Bitte Claude Bescheid geben."
             exit 1
           fi
           echo "JOPLIN_COMMIT=$(git rev-parse --short upstream/dev)" >> "$GITHUB_ENV"
+          echo "Gebaut aus Oaklin ${GITHUB_SHA::7} und Joplin $(git rev-parse --short upstream/dev). Auf dem Handy die APK-Datei herunterladen und öffnen." >> "$NOTES"
 
       - uses: actions/setup-node@v6
         with:
@@ -153,5 +180,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Oaklin ${OAKLIN_VERSION}" \
-            --notes "Gebaut aus Oaklin ${GITHUB_SHA::7} und Joplin ${JOPLIN_COMMIT}. Auf dem Handy die APK-Datei herunterladen und öffnen." \
+            --notes-file "$RUNNER_TEMP/notes.md" \
             --latest
