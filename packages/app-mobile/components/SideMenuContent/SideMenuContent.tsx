@@ -35,6 +35,7 @@ import NavService from '@joplin/lib/services/NavService';
 import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
 import { NoteLockPrompts } from '@joplin/lib/services/noteLock/noteLockPrompts';
 import { folderTreeNoteIds, promptAndBulkSetNoteLockState } from '@joplin/lib/services/noteLock/bulkSetNoteLockState';
+import folderInfoText from '../../utils/oaklin/folderInfoText';
 
 interface Props {
 	syncStarted: boolean;
@@ -232,7 +233,15 @@ const SideMenuContentComponent = (props: Props) => {
 				},
 			};
 
-			menuItems.push(editButton);
+			const infoButton: MenuOption = {
+				title: 'Info',
+				icon: 'material information-outline',
+				onPress: async () => {
+					dialogs.prompt(folder.title, await folderInfoText(folder.id), [{ text: _('OK'), onPress: () => {} }]);
+				},
+			};
+
+			menuItems.push(editButton, infoButton);
 			if (isNoteLockEnabled()) {
 				const noteLockPrompts: NoteLockPrompts = {
 					promptPassword: label => dialogs.promptForText(label, '', true),
