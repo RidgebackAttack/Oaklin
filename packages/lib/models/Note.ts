@@ -417,12 +417,14 @@ export default class Note extends BaseItem {
 	}
 
 	// Oaklin: notes with a location, for the map view
-	public static async geoNotes(folderIds: string[]): Promise<NoteEntity[]> {
-		if (!folderIds.length) return [];
+	// Without folder ids, all notes are returned
+	public static async geoNotes(folderIds: string[]|null): Promise<NoteEntity[]> {
+		if (folderIds && !folderIds.length) return [];
+		const folderCondition = folderIds ? `parent_id IN (${this.escapeIdsForSql(folderIds)}) AND` : '';
 		return this.db().selectAll(`
 			SELECT id, title, latitude, longitude, parent_id FROM notes
-			WHERE parent_id IN (${this.escapeIdsForSql(folderIds)})
-			AND deleted_time = 0 AND is_conflict = 0 AND encryption_applied = 0
+			WHERE ${folderCondition}
+			deleted_time = 0 AND is_conflict = 0 AND encryption_applied = 0
 			AND (CAST(latitude AS REAL) != 0 OR CAST(longitude AS REAL) != 0)
 		`);
 	}

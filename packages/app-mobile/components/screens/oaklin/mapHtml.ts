@@ -1,6 +1,7 @@
 export interface MapMarker {
 	id: string;
 	title: string;
+	folder: string;
 	lat: number;
 	lon: number;
 	order: number|null;
@@ -20,7 +21,10 @@ const mapHtml = ({ markers, connect, accentColor, dark }: Options) => `<!DOCTYPE
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
 <style>
 	html, body, #map { height: 100%; margin: 0; }
 	body { font-family: "Tinos", "Times New Roman", serif; background: ${dark ? '#18271f' : '#f1f5ef'}; }
@@ -28,7 +32,9 @@ const mapHtml = ({ markers, connect, accentColor, dark }: Options) => `<!DOCTYPE
 	.stop { width: 28px; height: 28px; border-radius: 50%; background: ${accentColor}; color: #fff; border: 2px solid #fff;
 		box-shadow: 0 1px 4px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; font: bold 13px sans-serif; }
 	.me { width: 16px; height: 16px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(26,115,232,.35); }
-	.popup-title { font-weight: bold; font-size: 15px; margin-bottom: 8px; }
+	.dot { width: 16px; height: 16px; border-radius: 50%; background: ${accentColor}; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+	.popup-title { font-weight: bold; font-size: 15px; margin-bottom: 2px; }
+	.popup-folder { font-size: 13px; opacity: .7; margin-bottom: 8px; }
 	.popup-buttons { display: flex; gap: 8px; }
 	.popup-buttons button { flex: 1; border: 0; border-radius: 16px; padding: 8px 10px; font-size: 14px; background: ${accentColor}; color: #fff; }
 	.popup-buttons button.secondary { background: #e4ebe1; color: #1c2a22; }
@@ -63,13 +69,20 @@ const mapHtml = ({ markers, connect, accentColor, dark }: Options) => `<!DOCTYPE
 		});
 	};
 
+	// Many notes share a place (e.g. created at home), so they are grouped unless they form a numbered tour
+	var layer = (!connect && L.markerClusterGroup) ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 40 }) : L.layerGroup();
+	layer.addTo(map);
+
 	var points = [];
-	markers.forEach(function(m, index) {
-		var label = connect ? String(m.order) : String(index + 1);
-		var icon = L.divIcon({ className: '', html: '<div class="stop">' + escapeHtml(label) + '</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-		var marker = L.marker([m.lat, m.lon], { icon: icon }).addTo(map);
+	markers.forEach(function(m) {
+		var icon = connect
+			? L.divIcon({ className: '', html: '<div class="stop">' + escapeHtml(String(m.order)) + '</div>', iconSize: [28, 28], iconAnchor: [14, 14] })
+			: L.divIcon({ className: '', html: '<div class="dot"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+		var marker = L.marker([m.lat, m.lon], { icon: icon });
+		layer.addLayer(marker);
 		var popup = document.createElement('div');
 		popup.innerHTML = '<div class="popup-title">' + escapeHtml(m.title) + '</div>'
+			+ (m.folder ? '<div class="popup-folder">' + escapeHtml(m.folder) + '</div>' : '')
 			+ '<div class="popup-buttons"><button data-action="open">Öffnen</button><button class="secondary" data-action="navigate">Navigation</button></div>';
 		popup.addEventListener('click', function(event) {
 			var action = event.target && event.target.getAttribute('data-action');

@@ -30,10 +30,11 @@ const stopNumber = (title: string) => {
 	return match ? Number(match[1]) : null;
 };
 
-const toMarkers = (notes: NoteEntity[]) => {
+const toMarkers = (notes: NoteEntity[], folderTitles: Map<string, string>) => {
 	const markers: MapMarker[] = notes.map(note => ({
 		id: note.id,
 		title: note.title || '…',
+		folder: folderTitles.get(note.parent_id) ?? '',
 		lat: Number(note.latitude),
 		lon: Number(note.longitude),
 		order: stopNumber(note.title ?? ''),
@@ -53,11 +54,13 @@ const MapScreen: React.FC<Props> = props => {
 	useEffect(() => {
 		let cancelled = false;
 		void (async () => {
-			const folder = await Folder.load(props.folderId);
-			const notes = await Note.geoNotes(await folderIdsInTree(props.folderId));
+			const allNotes = !props.folderId;
+			const folder = allNotes ? null : await Folder.load(props.folderId);
+			const notes = await Note.geoNotes(allNotes ? null : await folderIdsInTree(props.folderId));
+			const folderTitles = new Map((await Folder.all({ fields: ['id', 'title'] })).map(f => [f.id, f.title]));
 			if (cancelled) return;
-			setTitle(folder?.title ?? 'Karte');
-			setData(toMarkers(notes));
+			setTitle(allNotes ? 'Karte: Alle Notizen' : `Karte: ${folder?.title ?? ''}`);
+			setData(toMarkers(notes, folderTitles));
 		})();
 		return () => { cancelled = true; };
 	}, [props.folderId]);

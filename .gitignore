@@ -883,6 +883,7 @@ packages/app-mobile/components/getResponsiveValue.test.js
 packages/app-mobile/components/getResponsiveValue.js
 packages/app-mobile/components/global-style.js
 packages/app-mobile/components/oaklin/AudioMiniPlayer.js
+packages/app-mobile/components/oaklin/LocationPopup.js
 packages/app-mobile/components/plugins/PluginNotification.js
 packages/app-mobile/components/plugins/PluginRunner.js
 packages/app-mobile/components/plugins/PluginRunnerWebView.test.js
@@ -1128,6 +1129,7 @@ packages/app-mobile/utils/makeShowMessageBox.js
 packages/app-mobile/utils/oaklin/attachmentModes.js
 packages/app-mobile/utils/oaklin/audioPlayer.js
 packages/app-mobile/utils/oaklin/folderInfoText.js
+packages/app-mobile/utils/oaklin/locationLinks.js
 packages/app-mobile/utils/oaklin/noteAttachments.js
 packages/app-mobile/utils/oaklin/offlineFolder.js
 packages/app-mobile/utils/oaklin/pinnedNotes.js

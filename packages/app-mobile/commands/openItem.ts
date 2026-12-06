@@ -10,6 +10,7 @@ import { ModelType } from '@joplin/lib/BaseModel';
 import showResource from './util/showResource';
 import { isCallbackUrl, parseCallbackUrl } from '@joplin/lib/callbackUrlUtils';
 import goToFolder from './util/goToFolder';
+import { parseLocationUrl, showLocation } from '../utils/oaklin/locationLinks';
 
 const logger = Logger.create('openItemCommand');
 
@@ -42,6 +43,13 @@ export const runtime = (): CommandRuntime => {
 	return {
 		execute: async (_context: CommandContext, link: string) => {
 			if (!link) throw new Error('Link cannot be empty');
+
+			// Oaklin: links to a position open a small map preview with a choice of map app
+			const location = parseLocationUrl(link);
+			if (location) {
+				showLocation(location);
+				return;
+			}
 
 			try {
 				if (link.startsWith('joplin://') || link.startsWith(':/')) {

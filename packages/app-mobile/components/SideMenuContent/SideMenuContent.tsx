@@ -517,6 +517,24 @@ const SideMenuContentComponent = (props: Props) => {
 		),
 	);
 
+	items.push(
+		<SideMenuItem
+			key='oaklin_map'
+			text='Karte'
+			touchableProps={{
+				onPress: () => {
+					props.dispatch({ type: 'SIDE_MENU_CLOSE' });
+					void NavService.go('OaklinMap', { folderId: '' });
+				},
+			}}
+			depth={0}
+			selected={false}
+			icon={<SidebarIcon icon='ionicon map-outline' style={styles_.sidebarIcon} />}
+			themeId={props.themeId}
+			toggleState={ToggleState.Hidden}
+		/>,
+	);
+
 	items.push(makeDivider('divider_all'));
 
 	const folderTree = useMemo(() => {

@@ -97,6 +97,7 @@ import ProfileSwitcher from './components/ProfileSwitcher/ProfileSwitcher';
 import { checkSyncHealth } from './utils/oaklin/syncWatcher';
 import OaklinMapScreen from './components/screens/oaklin/MapScreen';
 import AudioMiniPlayer from './components/oaklin/AudioMiniPlayer';
+import LocationPopup from './components/oaklin/LocationPopup';
 import ProfileEditor from './components/ProfileSwitcher/ProfileEditor';
 import sensorInfo, { SensorInfo } from './components/biometrics/sensorInfo';
 import { setDispatch } from './services/profiles';
@@ -832,6 +833,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 								{ shouldShowMainContent && <AppNav screens={appNavInit} dispatch={this.props.dispatch} /> }
 							</View>
 							{ shouldShowMainContent && <AudioMiniPlayer/> }
+							<LocationPopup/>
 							<SyncWizard/>
 						</SideMenu>
 					</SafeAreaView>
