@@ -3,6 +3,7 @@ import BaseItem from '@joplin/lib/models/BaseItem';
 import Setting from '@joplin/lib/models/Setting';
 import time from '@joplin/lib/time';
 import { FolderIconType } from '@joplin/lib/services/database/types';
+import { attachmentModeLabels, effectiveAttachmentMode, ownAttachmentMode } from './attachmentModes';
 
 const formatTime = (ms: number) => ms ? time.formatMsToLocal(ms) : '–';
 
@@ -35,6 +36,7 @@ const folderInfoText = async (folderId: string) => {
 		`Symbol: ${iconLabel(folder.icon)}`,
 		`Notizen: ${await Folder.noteCount(folder.id)}`,
 		`Unternotizbücher: ${(await Folder.subFolderIds(folder.id)).length}`,
+		`Anhänge: ${attachmentModeLabels[await effectiveAttachmentMode(folder.id)]}${ownAttachmentMode(folder.id) ? '' : ' (Standard)'}`,
 		`Geteilt: ${folder.share_id ? 'ja' : 'nein'}`,
 		`ID: ${folder.id}`,
 	];

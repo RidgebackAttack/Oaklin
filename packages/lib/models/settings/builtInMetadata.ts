@@ -1140,6 +1140,29 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			isGlobal: true,
 		},
 
+		// Oaklin: per-notebook attachment download mode, notebook id → 'always' | 'auto' | 'manual'
+		'oaklin.folderAttachmentModes': {
+			value: {},
+			type: SettingItemType.Object,
+			public: false,
+			appTypes: [AppType.Mobile],
+		},
+
+		// Oaklin: when notes were last opened on this device, used to clean up attachments
+		'oaklin.noteOpenTimes': {
+			value: {},
+			type: SettingItemType.Object,
+			public: false,
+			appTypes: [AppType.Mobile],
+		},
+
+		'oaklin.attachmentCleanupTime': {
+			value: 0,
+			type: SettingItemType.Int,
+			public: false,
+			appTypes: [AppType.Mobile],
+		},
+
 		notificationPermission: {
 			value: '',
 			type: SettingItemType.String,

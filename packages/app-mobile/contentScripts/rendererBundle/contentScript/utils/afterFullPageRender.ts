@@ -8,15 +8,14 @@ interface ExtendedWindow extends Window {
 declare const window: ExtendedWindow;
 
 const afterFullPageRender = (
-	setupOptions: RendererSetupOptions,
+	_setupOptions: RendererSetupOptions,
 	renderSettings: RenderSettings,
 ) => {
 	const readyStateCheckInterval = setInterval(() => {
 		if (document.readyState === 'complete') {
 			clearInterval(readyStateCheckInterval);
-			if (setupOptions.settings.resourceDownloadMode === 'manual') {
-				window.webviewLib.setupResourceManualDownload();
-			}
+			// Oaklin: notebooks can have their own download mode, so not-yet-downloaded attachments are always tappable
+			window.webviewLib.setupResourceManualDownload();
 
 			const hash = renderSettings.noteHash;
 			const initialScrollPercent = renderSettings.initialScrollPercent;

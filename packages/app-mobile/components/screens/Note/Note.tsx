@@ -102,6 +102,7 @@ import SearchEngine from '@joplin/lib/services/search/SearchEngine';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
 import { MenuOptionStyle, MenuOptionButton } from '../../BottomDrawerMenu';
 import { pinnedNoteIds, setNotePinned } from '../../../utils/oaklin/pinnedNotes';
+import { effectiveAttachmentMode, recordNoteOpened } from '../../../utils/oaklin/attachmentModes';
 
 const emptyArray: never[] = [];
 
@@ -742,8 +743,12 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			});
 
 			// Handle automatic resource downloading
-			if (this.state.note?.body && Setting.value('sync.resourceDownloadMode') === 'auto') {
-				void this.markAllAttachedResourcesForDownload();
+			if (this.state.note?.id) recordNoteOpened(this.state.note.id);
+			if (this.state.note?.body) {
+				const note = this.state.note;
+				void (async () => {
+					if (await effectiveAttachmentMode(note.parent_id) === 'auto') await this.markAllAttachedResourcesForDownload();
+				})();
 			}
 		}
 

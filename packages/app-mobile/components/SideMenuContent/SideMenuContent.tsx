@@ -36,6 +36,7 @@ import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
 import { NoteLockPrompts } from '@joplin/lib/services/noteLock/noteLockPrompts';
 import { folderTreeNoteIds, promptAndBulkSetNoteLockState } from '@joplin/lib/services/noteLock/bulkSetNoteLockState';
 import folderInfoText from '../../utils/oaklin/folderInfoText';
+import { AttachmentMode, attachmentModeLabels, cleanUpAttachments, effectiveAttachmentMode, folderIdsInTree, ownAttachmentMode, setOwnAttachmentMode } from '../../utils/oaklin/attachmentModes';
 
 interface Props {
 	syncStarted: boolean;
@@ -241,7 +242,35 @@ const SideMenuContentComponent = (props: Props) => {
 				},
 			};
 
-			menuItems.push(editButton, infoButton);
+			const attachmentsButton: MenuOption = {
+				title: 'Anhänge',
+				icon: 'material paperclip',
+				onPress: async () => {
+					const own = ownAttachmentMode(folder.id);
+					const effective = await effectiveAttachmentMode(folder.id);
+					const current = own ? attachmentModeLabels[own] : `Standard: ${attachmentModeLabels[effective]}`;
+					const modeChoice = (mode: AttachmentMode) => ({ text: `${own === mode ? '✓ ' : ''}${attachmentModeLabels[mode]}`, id: mode as string });
+					const choice = await dialogs.showMenu(`Anhänge (${current})`, [
+						modeChoice('always'),
+						modeChoice('auto'),
+						modeChoice('manual'),
+						{ text: `${own ? '' : '✓ '}Standard wie in den Einstellungen`, id: 'default' },
+						{ text: 'Jetzt vom Gerät entfernen', id: 'cleanup' },
+					]);
+					if (!choice) return;
+					if (choice === 'cleanup') {
+						const count = await cleanUpAttachments(await folderIdsInTree(folder.id), true);
+						const message = count
+							? `${count} Anhänge vom Gerät entfernt. Auf dem Server bleiben sie erhalten und werden bei Bedarf wieder geladen.`
+							: 'Nichts zu entfernen. Das geht nur bei „Beim Öffnen laden“ oder „Nur auf Tipp laden“ und nur für Anhänge, die schon hochgeladen sind.';
+						dialogs.prompt('Anhänge', message, [{ text: _('OK'), onPress: () => {} }]);
+					} else {
+						setOwnAttachmentMode(folder.id, choice === 'default' ? null : choice as AttachmentMode);
+					}
+				},
+			};
+
+			menuItems.push(editButton, infoButton, attachmentsButton);
 			if (isNoteLockEnabled()) {
 				const noteLockPrompts: NoteLockPrompts = {
 					promptPassword: label => dialogs.promptForText(label, '', true),

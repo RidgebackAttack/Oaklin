@@ -120,6 +120,49 @@ export default class Resource extends BaseItem {
 		return this.modelSelectAll(sql.join(' '), [Resource.FETCH_STATUS_IDLE]);
 	}
 
+	// Oaklin: download queue when notebooks have their own attachment download mode
+	public static needToBeFetchedForFolders(alwaysFolderIds: string[], fetchUnlinked: boolean, limit: number) {
+		const conditions = ['id IN (SELECT resource_id FROM resources_to_download)'];
+		if (alwaysFolderIds.length) {
+			conditions.push(`id IN (SELECT nr.resource_id FROM note_resources nr INNER JOIN notes n ON n.id = nr.note_id WHERE nr.is_associated = 1 AND n.parent_id IN (${this.escapeIdsForSql(alwaysFolderIds)}))`);
+		}
+		if (fetchUnlinked) conditions.push('id NOT IN (SELECT resource_id FROM note_resources WHERE is_associated = 1)');
+		const sql = `SELECT * FROM resources WHERE encryption_applied = 0 AND id IN (SELECT resource_id FROM resource_local_states WHERE fetch_status = ?) AND (${conditions.join(' OR ')}) ORDER BY updated_time DESC LIMIT ${Number(limit)}`;
+		return this.modelSelectAll(sql, [Resource.FETCH_STATUS_IDLE]);
+	}
+
+	// Oaklin: downloaded attachments that are fully uploaded and only used by notes in the given notebooks
+	public static async evictableResourceNotes(folderIds: string[], syncTarget: number): Promise<{ resource_id: string; note_id: string }[]> {
+		if (!folderIds.length) return [];
+		const ids = this.escapeIdsForSql(folderIds);
+		return this.db().selectAll(`
+			SELECT nr.resource_id, nr.note_id FROM note_resources nr
+			INNER JOIN notes n ON n.id = nr.note_id
+			INNER JOIN resources r ON r.id = nr.resource_id
+			INNER JOIN resource_local_states rls ON rls.resource_id = r.id
+			INNER JOIN sync_items s ON s.item_id = r.id AND s.sync_target = ?
+			WHERE nr.is_associated = 1
+			AND n.parent_id IN (${ids})
+			AND rls.fetch_status = ?
+			AND r.encryption_applied = 0
+			AND s.sync_time >= r.updated_time
+			AND s.sync_time >= COALESCE(r.blob_updated_time, 0)
+			AND nr.resource_id NOT IN (
+				SELECT nr2.resource_id FROM note_resources nr2 INNER JOIN notes n2 ON n2.id = nr2.note_id
+				WHERE nr2.is_associated = 1 AND n2.parent_id NOT IN (${ids})
+			)
+		`, [syncTarget, Resource.FETCH_STATUS_DONE]);
+	}
+
+	// Oaklin: remove the local file only; the resource stays on the sync target and can be downloaded again
+	public static async evictLocalCopy(resourceId: string) {
+		const resource = await Resource.load(resourceId);
+		if (!resource) return;
+		await this.db().exec('DELETE FROM resources_to_download WHERE resource_id = ?', [resourceId]);
+		await Resource.setLocalState(resourceId, { fetch_status: Resource.FETCH_STATUS_IDLE });
+		await this.fsDriver().remove(Resource.fullPath(resource));
+	}
+
 	public static async resetStartedFetchStatus() {
 		return await this.db().exec('UPDATE resource_local_states SET fetch_status = ? WHERE fetch_status = ?', [Resource.FETCH_STATUS_IDLE, Resource.FETCH_STATUS_STARTED]);
 	}

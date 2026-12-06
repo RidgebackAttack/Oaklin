@@ -39,6 +39,7 @@ import Database from '@joplin/lib/database';
 import { reg } from '@joplin/lib/registry';
 import FileApiDriverLocal from '@joplin/lib/file-api-driver-local';
 import ResourceFetcher from '@joplin/lib/services/ResourceFetcher';
+import { installAttachmentModes, scheduledCleanUp } from './oaklin/attachmentModes';
 import SearchEngine from '@joplin/lib/services/search/SearchEngine';
 import WelcomeUtils from '@joplin/lib/WelcomeUtils';
 import SyncTargetRegistry from '@joplin/lib/SyncTargetRegistry';
@@ -484,7 +485,9 @@ const buildStartupTasks = (
 		ResourceFetcher.instance().setLogger(reg.logger());
 		ResourceFetcher.instance().dispatch = dispatch;
 		ResourceFetcher.instance().on('downloadComplete', resourceFetcher_downloadComplete);
+		installAttachmentModes();
 		void ResourceFetcher.instance().start();
+		setTimeout(() => { void scheduledCleanUp(); }, 2 * 60 * 1000);
 
 		reg.setupRecurrentSync();
 

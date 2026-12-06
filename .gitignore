@@ -1122,6 +1122,7 @@ packages/app-mobile/utils/ipc/WebViewToRNMessenger.js
 packages/app-mobile/utils/lockToSingleInstance.js
 packages/app-mobile/utils/makeShowMessageBox.test.js
 packages/app-mobile/utils/makeShowMessageBox.js
+packages/app-mobile/utils/oaklin/attachmentModes.js
 packages/app-mobile/utils/oaklin/folderInfoText.js
 packages/app-mobile/utils/oaklin/noteAttachments.js
 packages/app-mobile/utils/oaklin/pinnedNotes.js

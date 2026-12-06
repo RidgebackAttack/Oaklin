@@ -6,10 +6,14 @@ import Logger from '@joplin/utils/Logger';
 import shim from '../shim';
 import notifyDisabledSyncItems from './synchronizer/utils/checkDisabledSyncItemsNotification';
 import { GetOptionsTarget } from '../file-api';
+import { ResourceEntity } from './database/types';
 const { Dirnames } = require('./synchronizer/utils/types');
 import { EventEmitter } from 'events';
 
 export default class ResourceFetcher extends BaseService {
+
+	// Oaklin: lets the app choose which resources to fetch, e.g. per notebook
+	public static customNeedToBeFetched: ((limit: number)=> Promise<ResourceEntity[]>)|null = null;
 
 	public static instance_: ResourceFetcher;
 
@@ -240,7 +244,7 @@ export default class ResourceFetcher extends BaseService {
 			this.logger().info(`ResourceFetcher: Auto-add resources: Mode: ${Setting.value('sync.resourceDownloadMode')}`);
 
 			let count = 0;
-			const resources = await Resource.needToBeFetched(Setting.value('sync.resourceDownloadMode'), limit);
+			const resources = ResourceFetcher.customNeedToBeFetched ? await ResourceFetcher.customNeedToBeFetched(limit) : await Resource.needToBeFetched(Setting.value('sync.resourceDownloadMode'), limit);
 			for (let i = 0; i < resources.length; i++) {
 				const added = this.queueDownload_(resources[i].id);
 				if (added) count++;
