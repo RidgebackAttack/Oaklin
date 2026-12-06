@@ -6,7 +6,7 @@ Oaklin ist die OakTrails-Version der Joplin-Android-App. Sie läuft neben der of
 
 - Theme „OakTrails“ (hell, voreingestellt) und „OakTrails Nacht“ (dunkel, voreingestellt für den Dunkelmodus): Farben aus dem OakTrails-Banner, Seitenleiste mit Logo und Hügellandschaft, Markierung links als Balken und rechts rund, fette Notizbuch-Namen.
 - Material-3-Design (nur in den OakTrails-Themes, Schalter `oaklinMaterial3`): Notizen als Karten mit Datum, Kopfzeile ohne Trennlinie mit größerem Titel, beschrifteter Knopf „Neu hinzufügen“, rundes Suchfeld, zum Inhalt hin abgerundete Seitenleiste.
-- Notizkarten mit zwei Vorschauzeilen aus dem Notiztext (nicht bei verschlüsselten oder gesperrten Notizen).
+- Notizkarten mit zwei Vorschauzeilen aus dem Notiztext (nicht bei verschlüsselten oder gesperrten Notizen). Vorschau, Datum, Anhang-Vorschau, Sync-Symbol und Winkel vor Unternotizbüchern gibt es in allen Designs, auch in den Standard-Designs von Joplin; nur Farben, Schrift, Logo und Kartenform gehören zu OakTrails.
 - Angeheftete Notizen stehen oben in der Liste und tragen eine Eichel. Anheften über das Notizmenü („Anheften“); intern ist das der Schlagwort-Tag `angeheftet`, deshalb wird es mit dem Desktop synchronisiert.
 - Drehendes Sync-Symbol in der Kopfzeile (Notizliste und Notiz), solange synchronisiert wird.
 - Einstellungen → Darstellung → „Notizliste“: Liste oder quadratische Kacheln nebeneinander (Spaltenzahl richtet sich nach der Breite).

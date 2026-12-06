@@ -594,7 +594,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 
 		const createTitleComponent = (hideableAfterTitleComponents: ReactElement) => {
 			const folderPickerOptions = this.props.folderPickerOptions;
-			const syncIndicator = this.props.syncStarted && themeStyle(themeId).oaklinMaterial3 ? <SyncIndicator color={themeStyle(themeId).color4} /> : null;
+			const syncIndicator = this.props.syncStarted ? <SyncIndicator color={themeStyle(themeId).color4} /> : null;
 
 			if (folderPickerOptions && folderPickerOptions.visible) {
 				const hasSelectedNotes = this.props.selectedNoteIds.length > 0;

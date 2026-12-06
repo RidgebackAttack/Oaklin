@@ -120,7 +120,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 		toggleState = collapsed ? ToggleState.Collapsed : ToggleState.Expanded;
 	}
 
-	const showAngle = props.depth > 0 && !!themeStyle(props.themeId).oaklinMaterial3;
+	const showAngle = props.depth > 0;
 	const iconElement = folderIcon ? <SidebarIcon icon={folderIcon} style={textStyle} /> : null;
 
 	const currentProp = { 'aria-current': props.selected };

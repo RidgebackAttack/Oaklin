@@ -328,8 +328,7 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	const showSyncDisabledIcon = isSyncDisabledConflict(note);
 	const showLockIcon = isNoteLockEnabled() && !!note.is_locked;
 
-	const material3 = !!themeStyle(props.themeId).oaklinMaterial3;
-	const showExcerpt = (material3 || !!props.tileColumns) && !showLockIcon && !Number(note.encryption_applied);
+	const showExcerpt = !showLockIcon && !Number(note.encryption_applied);
 	const [excerpt, setExcerpt] = useState('');
 	const [attachments, setAttachments] = useState<NoteAttachments|null>(null);
 	useEffect(() => {
@@ -370,7 +369,7 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	/> : null;
 
 	const titleElement = <Text style={listItemTextStyle} numberOfLines={tile ? 3 : undefined}>{displayedNoteTitle}</Text>;
-	const showDate = (material3 || tile) && !!note.user_updated_time;
+	const showDate = !!note.user_updated_time;
 	const footerText = [props.folderTitle, showDate ? time.formatMsToLocal(note.user_updated_time) : ''].filter(t => !!t).join(' · ');
 
 	const tileImage = tile && attachments?.imagePath ? <Image source={{ uri: attachments.imagePath }} style={styles.tileThumbnail} resizeMode='cover' /> : null;
