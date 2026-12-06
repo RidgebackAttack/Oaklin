@@ -155,6 +155,21 @@ export default class Resource extends BaseItem {
 	}
 
 	// Oaklin: remove the local file only; the resource stays on the sync target and can be downloaded again
+	// Oaklin: how many attachments of the given notebooks are on this device
+	public static async folderResourceStats(folderIds: string[]) {
+		if (!folderIds.length) return { total: 0, downloaded: 0 };
+		const row = await this.db().selectOne(`
+			SELECT COUNT(DISTINCT r.id) AS total,
+				COUNT(DISTINCT CASE WHEN rls.fetch_status = ? THEN r.id END) AS downloaded
+			FROM note_resources nr
+			INNER JOIN notes n ON n.id = nr.note_id
+			INNER JOIN resources r ON r.id = nr.resource_id
+			LEFT JOIN resource_local_states rls ON rls.resource_id = r.id
+			WHERE nr.is_associated = 1 AND n.parent_id IN (${this.escapeIdsForSql(folderIds)})
+		`, [Resource.FETCH_STATUS_DONE]);
+		return { total: Number(row?.total ?? 0), downloaded: Number(row?.downloaded ?? 0) };
+	}
+
 	public static async evictLocalCopy(resourceId: string) {
 		const resource = await Resource.load(resourceId);
 		if (!resource) return;

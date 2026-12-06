@@ -94,6 +94,9 @@ import setupNotifications from './utils/setupNotifications';
 import { loadMasterKeysFromSettings } from '@joplin/lib/services/e2ee/utils';
 import { Theme, ThemeAppearance } from '@joplin/lib/themes/type';
 import ProfileSwitcher from './components/ProfileSwitcher/ProfileSwitcher';
+import { checkSyncHealth } from './utils/oaklin/syncWatcher';
+import OaklinMapScreen from './components/screens/oaklin/MapScreen';
+import AudioMiniPlayer from './components/oaklin/AudioMiniPlayer';
 import ProfileEditor from './components/ProfileSwitcher/ProfileEditor';
 import sensorInfo, { SensorInfo } from './components/biometrics/sensorInfo';
 import { setDispatch } from './services/profiles';
@@ -161,6 +164,7 @@ const generalMiddleware = (store: any) => (next: any) => async (action: any) => 
 	await reduxSharedMiddleware(store, next, action, storeDispatch as any);
 
 	if (action.type === 'NAV_GO') Keyboard.dismiss();
+	if (action.type === 'SYNC_COMPLETED') void checkSyncHealth();
 
 	if (['NOTE_UPDATE_ONE', 'NOTE_DELETE', 'FOLDER_UPDATE_ONE', 'FOLDER_DELETE'].indexOf(action.type) >= 0) {
 		if (!await reg.syncTarget().syncStarted()) void reg.scheduleSync(reg.syncAsYouTypeInterval(), { syncSteps: Synchronizer.partialSyncSteps }, true);
@@ -794,6 +798,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 			NoteResources: { screen: ResourceScreen },
 			Config: { screen: ConfigScreen },
 			DocumentScanner: { screen: DocumentScanner },
+			OaklinMap: { screen: OaklinMapScreen },
 		};
 
 
@@ -826,6 +831,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 							<View style={{ flex: 1, backgroundColor: theme.backgroundColor }}>
 								{ shouldShowMainContent && <AppNav screens={appNavInit} dispatch={this.props.dispatch} /> }
 							</View>
+							{ shouldShowMainContent && <AudioMiniPlayer/> }
 							<SyncWizard/>
 						</SideMenu>
 					</SafeAreaView>

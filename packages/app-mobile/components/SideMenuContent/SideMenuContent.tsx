@@ -36,6 +36,7 @@ import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
 import { NoteLockPrompts } from '@joplin/lib/services/noteLock/noteLockPrompts';
 import { folderTreeNoteIds, promptAndBulkSetNoteLockState } from '@joplin/lib/services/noteLock/bulkSetNoteLockState';
 import folderInfoText from '../../utils/oaklin/folderInfoText';
+import { makeFolderOffline } from '../../utils/oaklin/offlineFolder';
 import { AttachmentMode, attachmentModeLabels, cleanUpAttachments, effectiveAttachmentMode, folderIdsInTree, ownAttachmentMode, setOwnAttachmentMode } from '../../utils/oaklin/attachmentModes';
 
 interface Props {
@@ -270,7 +271,28 @@ const SideMenuContentComponent = (props: Props) => {
 				},
 			};
 
-			menuItems.push(editButton, infoButton, attachmentsButton);
+			const offlineButton: MenuOption = {
+				title: 'Offline verfügbar machen',
+				icon: 'material cloud-download-outline',
+				onPress: async () => {
+					const count = await makeFolderOffline(folder.id);
+					const message = count
+						? `${count} Anhänge werden jetzt heruntergeladen. Den Fortschritt siehst du unter „Info“. Sie bleiben mindestens 7 Tage auf dem Gerät, auch bei „Beim Öffnen laden“ oder „Nur auf Tipp laden“.`
+						: 'Dieses Notizbuch hat keine Anhänge.';
+					dialogs.prompt('Offline verfügbar', message, [{ text: _('OK'), onPress: () => {} }]);
+				},
+			};
+
+			const mapButton: MenuOption = {
+				title: 'Karte',
+				icon: 'material map-outline',
+				onPress: () => {
+					props.dispatch({ type: 'SIDE_MENU_CLOSE' });
+					void NavService.go('OaklinMap', { folderId: folder.id });
+				},
+			};
+
+			menuItems.push(editButton, infoButton, mapButton, attachmentsButton, offlineButton);
 			if (isNoteLockEnabled()) {
 				const noteLockPrompts: NoteLockPrompts = {
 					promptPassword: label => dialogs.promptForText(label, '', true),

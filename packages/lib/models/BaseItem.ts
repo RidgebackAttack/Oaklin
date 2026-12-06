@@ -238,6 +238,36 @@ export default class BaseItem extends BaseModel {
 		return output;
 	}
 
+	// Oaklin: items whose update time lies in the future and that are therefore uploaded again on every sync.
+	// Such items make the synchroniser stop early (see processingPathTwice in Synchronizer).
+	private static readonly oaklinFutureTables_ = ['notes', 'folders', 'resources', 'tags', 'note_tags'];
+
+	public static async oaklinFutureDatedCount(syncTarget: number, now: number) {
+		let count = 0;
+		for (const table of this.oaklinFutureTables_) {
+			const row = await this.db().selectOne(`
+				SELECT COUNT(*) AS total FROM ${table} t
+				INNER JOIN sync_items s ON s.item_id = t.id AND s.sync_target = ?
+				WHERE t.updated_time > ? AND s.sync_time < t.updated_time
+			`, [syncTarget, now]);
+			count += Number(row?.total ?? 0);
+		}
+		return count;
+	}
+
+	// Marks these items as synchronised. Items still dated in the future have not been edited on this
+	// device since they arrived, so the version on the sync target is the same.
+	public static async oaklinMarkFutureDatedSynced(syncTarget: number, now: number) {
+		for (const table of this.oaklinFutureTables_) {
+			await this.db().exec(`
+				UPDATE sync_items SET sync_time = (SELECT t.updated_time FROM ${table} t WHERE t.id = sync_items.item_id)
+				WHERE sync_target = ? AND item_id IN (
+					SELECT t.id FROM ${table} t WHERE t.updated_time > ?
+				) AND sync_time < (SELECT t.updated_time FROM ${table} t WHERE t.id = sync_items.item_id)
+			`, [syncTarget, now]);
+		}
+	}
+
 	public static async syncItem(syncTarget: number, itemId: string, options: LoadOptions = null): Promise<SyncItemEntity> {
 		options = {
 			fields: '*',

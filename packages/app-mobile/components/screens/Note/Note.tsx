@@ -102,6 +102,7 @@ import SearchEngine from '@joplin/lib/services/search/SearchEngine';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
 import { MenuOptionStyle, MenuOptionButton } from '../../BottomDrawerMenu';
 import { pinnedNoteIds, setNotePinned } from '../../../utils/oaklin/pinnedNotes';
+import { noteAudioResources, playAudioResource } from '../../../utils/oaklin/audioPlayer';
 import { effectiveAttachmentMode, recordNoteOpened } from '../../../utils/oaklin/attachmentModes';
 
 const emptyArray: never[] = [];
@@ -215,9 +216,19 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	private oaklinPinned_ = false;
 	private oaklinPinnedNoteId_ = '';
 
+	private oaklinAudio_: ResourceEntity[] = [];
+
 	private oaklinRefreshPinned_(noteId: string) {
 		this.oaklinPinnedNoteId_ = noteId;
 		this.oaklinPinned_ = false;
+		this.oaklinAudio_ = [];
+		void Note.load(noteId, { fields: ['id', 'body'] }).then(async loaded => {
+			const audio = loaded ? await noteAudioResources(loaded.body) : [];
+			if (this.oaklinPinnedNoteId_ !== noteId || !audio.length) return;
+			this.oaklinAudio_ = audio;
+			this.menuOptionsCache_ = {};
+			this.forceUpdate();
+		});
 		void pinnedNoteIds().then(ids => {
 			if (this.oaklinPinnedNoteId_ !== noteId || !ids.has(noteId)) return;
 			this.oaklinPinned_ = true;
@@ -1657,7 +1668,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 
 		if (note?.id && note.id !== this.oaklinPinnedNoteId_) this.oaklinRefreshPinned_(note.id);
 
-		const cacheKey = md5([this.oaklinPinned_, isTodo, isSaved, pluginCommands.join(','), readOnly, this.state.mode, isCodeView, note.is_locked, this.props.noteLockSessionUnlocked, !!this.state.noteLockKey, this.state.noteLockUndecryptable, this.props.noteLockMigrationRunning].join('_'));
+		const cacheKey = md5([this.oaklinPinned_, this.oaklinAudio_.length, isTodo, isSaved, pluginCommands.join(','), readOnly, this.state.mode, isCodeView, note.is_locked, this.props.noteLockSessionUnlocked, !!this.state.noteLockKey, this.state.noteLockUndecryptable, this.props.noteLockMigrationRunning].join('_'));
 		if (!this.menuOptionsCache_) this.menuOptionsCache_ = {};
 
 		if (this.menuOptionsCache_[cacheKey]) return this.menuOptionsCache_[cacheKey];
@@ -1838,6 +1849,20 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		}
 
 		output.push({ isDivider: true });
+
+		for (const resource of this.oaklinAudio_) {
+			output.push({
+				title: this.oaklinAudio_.length > 1 ? `Abspielen: ${resource.title || 'Audio'}` : 'Audio abspielen',
+				icon: 'material headphones',
+				onPress: async () => {
+					try {
+						await playAudioResource(resource, note.title);
+					} catch (error) {
+						await shim.showErrorDialog(error.message);
+					}
+				},
+			});
+		}
 
 		if (isSaved && !isDeleted) {
 			output.push({

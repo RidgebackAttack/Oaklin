@@ -67,9 +67,12 @@ export const installAttachmentModes = () => {
 	ResourceFetcher.customNeedToBeFetched = needToBeFetched;
 };
 
-export const recordNoteOpened = (noteId: string) => {
+export const recordNoteOpened = (noteId: string) => recordNotesOpened([noteId]);
+
+export const recordNotesOpened = (noteIds: string[]) => {
 	const times: Record<string, number> = { ...(Setting.value('oaklin.noteOpenTimes') ?? {}) };
-	times[noteId] = Date.now();
+	const now = Date.now();
+	for (const noteId of noteIds) times[noteId] = now;
 	const entries = Object.entries(times);
 	if (entries.length > maxRememberedNotes) {
 		entries.sort((a, b) => b[1] - a[1]);

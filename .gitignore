@@ -882,6 +882,7 @@ packages/app-mobile/components/buttons/index.js
 packages/app-mobile/components/getResponsiveValue.test.js
 packages/app-mobile/components/getResponsiveValue.js
 packages/app-mobile/components/global-style.js
+packages/app-mobile/components/oaklin/AudioMiniPlayer.js
 packages/app-mobile/components/plugins/PluginNotification.js
 packages/app-mobile/components/plugins/PluginRunner.js
 packages/app-mobile/components/plugins/PluginRunnerWebView.test.js
@@ -1004,6 +1005,8 @@ packages/app-mobile/components/screens/dropbox-login.js
 packages/app-mobile/components/screens/encryption-config.test.js
 packages/app-mobile/components/screens/encryption-config.js
 packages/app-mobile/components/screens/folder.js
+packages/app-mobile/components/screens/oaklin/MapScreen.js
+packages/app-mobile/components/screens/oaklin/mapHtml.js
 packages/app-mobile/components/screens/resourceScreenUtils.test.js
 packages/app-mobile/components/screens/resourceScreenUtils.js
 packages/app-mobile/components/screens/status.js
@@ -1123,10 +1126,13 @@ packages/app-mobile/utils/lockToSingleInstance.js
 packages/app-mobile/utils/makeShowMessageBox.test.js
 packages/app-mobile/utils/makeShowMessageBox.js
 packages/app-mobile/utils/oaklin/attachmentModes.js
+packages/app-mobile/utils/oaklin/audioPlayer.js
 packages/app-mobile/utils/oaklin/folderInfoText.js
 packages/app-mobile/utils/oaklin/noteAttachments.js
+packages/app-mobile/utils/oaklin/offlineFolder.js
 packages/app-mobile/utils/oaklin/pinnedNotes.js
 packages/app-mobile/utils/oaklin/plainTextExcerpt.js
+packages/app-mobile/utils/oaklin/syncWatcher.js
 packages/app-mobile/utils/pickDocument.js
 packages/app-mobile/utils/polyfills/bufferPolyfill.js
 packages/app-mobile/utils/polyfills/crypto-polyfill/index.js

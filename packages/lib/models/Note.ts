@@ -416,6 +416,23 @@ export default class Note extends BaseItem {
 		return row ? (row.excerpt as string) ?? '' : '';
 	}
 
+	// Oaklin: notes with a location, for the map view
+	public static async geoNotes(folderIds: string[]): Promise<NoteEntity[]> {
+		if (!folderIds.length) return [];
+		return this.db().selectAll(`
+			SELECT id, title, latitude, longitude, parent_id FROM notes
+			WHERE parent_id IN (${this.escapeIdsForSql(folderIds)})
+			AND deleted_time = 0 AND is_conflict = 0 AND encryption_applied = 0
+			AND (CAST(latitude AS REAL) != 0 OR CAST(longitude AS REAL) != 0)
+		`);
+	}
+
+	// Oaklin: all note bodies of the given notebooks, to find their attachments
+	public static async bodiesInFolders(folderIds: string[]): Promise<NoteEntity[]> {
+		if (!folderIds.length) return [];
+		return this.db().selectAll(`SELECT id, body FROM notes WHERE parent_id IN (${this.escapeIdsForSql(folderIds)}) AND deleted_time = 0 AND encryption_applied = 0`);
+	}
+
 	public static async loadFolderNoteByField(folderId: string, field: string, value: string | number | boolean) {
 		if (!folderId) throw new Error('folderId is undefined');
 

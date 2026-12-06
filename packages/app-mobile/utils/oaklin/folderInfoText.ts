@@ -4,8 +4,14 @@ import Setting from '@joplin/lib/models/Setting';
 import time from '@joplin/lib/time';
 import { FolderIconType } from '@joplin/lib/services/database/types';
 import { attachmentModeLabels, effectiveAttachmentMode, ownAttachmentMode } from './attachmentModes';
+import { folderOfflineStats } from './offlineFolder';
 
 const formatTime = (ms: number) => ms ? time.formatMsToLocal(ms) : '–';
+
+const offlineStatsLine = async (folderId: string) => {
+	const stats = await folderOfflineStats(folderId);
+	return stats.total ? `${stats.downloaded} von ${stats.total} (mit Unternotizbüchern)` : 'keine';
+};
 
 const iconLabel = (serializedIcon: string) => {
 	const icon = Folder.unserializeIcon(serializedIcon);
@@ -37,6 +43,7 @@ const folderInfoText = async (folderId: string) => {
 		`Notizen: ${await Folder.noteCount(folder.id)}`,
 		`Unternotizbücher: ${(await Folder.subFolderIds(folder.id)).length}`,
 		`Anhänge: ${attachmentModeLabels[await effectiveAttachmentMode(folder.id)]}${ownAttachmentMode(folder.id) ? '' : ' (Standard)'}`,
+		`Anhänge auf dem Gerät: ${await offlineStatsLine(folder.id)}`,
 		`Geteilt: ${folder.share_id ? 'ja' : 'nein'}`,
 		`ID: ${folder.id}`,
 	];
