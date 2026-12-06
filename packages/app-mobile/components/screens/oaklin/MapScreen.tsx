@@ -46,7 +46,7 @@ const toMarkers = (notes: NoteEntity[], folderTitles: Map<string, string>) => {
 
 const MapScreen: React.FC<Props> = props => {
 	const theme = themeStyle(props.themeId);
-	const webViewRef = useRef<WebView>(null);
+	const webViewRef = useRef(null);
 	const watchIdRef = useRef<number|null>(null);
 	const [title, setTitle] = useState('Karte');
 	const [data, setData] = useState<{ markers: MapMarker[]; connect: boolean }|null>(null);
