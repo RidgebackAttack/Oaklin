@@ -52,6 +52,18 @@ public class PdfThumbnailPackage implements ReactPackage {
 		}
 
 		@ReactMethod
+		public void pageCount(String pdfPath, Promise promise) {
+			executor.execute(() -> {
+				try (ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(new File(pdfPath), ParcelFileDescriptor.MODE_READ_ONLY);
+					PdfRenderer renderer = new PdfRenderer(descriptor)) {
+					promise.resolve(renderer.getPageCount());
+				} catch (Throwable error) {
+					promise.reject("OAKLIN_PDF_PAGE_COUNT", error.getMessage() != null ? error.getMessage() : error.toString());
+				}
+			});
+		}
+
+		@ReactMethod
 		public void renderFirstPage(String pdfPath, String outputPath, double width, Promise promise) {
 			executor.execute(() -> {
 				File output = new File(outputPath);

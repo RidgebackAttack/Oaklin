@@ -11,6 +11,7 @@ import useSource from './hooks/useSource';
 import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { MarkupLanguage } from '@joplin/renderer';
 import shim from '@joplin/lib/shim';
+import { pdfPreview } from '../../utils/oaklin/pdfPreview';
 import CommandService from '@joplin/lib/services/CommandService';
 import { AppState } from '../../utils/types';
 import { connect } from 'react-redux';
@@ -60,13 +61,26 @@ function NoteBodyViewer(props: Props) {
 		},
 	);
 
-	const onPostMessage = useOnMessage(props.noteBody, {
+	const onPostMessageJoplin = useOnMessage(props.noteBody, {
 		onMarkForDownload: props.onMarkForDownload,
 		onJoplinLinkClick,
 		onRequestEditResource: props.onRequestEditResource,
 		onCheckboxChange: props.onCheckboxChange,
 		onResourceLongPress,
 	});
+
+	// Oaklin: the viewer asks for pictures of PDF attachments, see afterFullPageRender
+	const onPostMessage = useCallback((message: string) => {
+		if (!message.startsWith('oaklinPdf:')) {
+			onPostMessageJoplin(message);
+			return;
+		}
+		const resourceId = message.slice('oaklinPdf:'.length);
+		void pdfPreview(resourceId).then(preview => {
+			if (!preview) return;
+			webviewRef.current?.injectJS(`window.oaklinShowPdfPreview && window.oaklinShowPdfPreview(${JSON.stringify(resourceId)}, ${JSON.stringify(preview.dataUrl)}, ${preview.pages});`);
+		});
+	}, [onPostMessageJoplin]);
 
 	const { api: renderer, pageSetup, webViewEventHandlers, hasPluginScripts } = useWebViewSetup({
 		webviewRef,

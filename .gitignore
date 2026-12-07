@@ -1137,6 +1137,7 @@ packages/app-mobile/utils/oaklin/locationLinks.js
 packages/app-mobile/utils/oaklin/noteAttachments.js
 packages/app-mobile/utils/oaklin/noteTemplates.js
 packages/app-mobile/utils/oaklin/offlineFolder.js
+packages/app-mobile/utils/oaklin/pdfPreview.js
 packages/app-mobile/utils/oaklin/pinnedNotes.js
 packages/app-mobile/utils/oaklin/plainTextExcerpt.js
 packages/app-mobile/utils/oaklin/syncWatcher.js
