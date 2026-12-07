@@ -1042,6 +1042,7 @@ packages/app-mobile/contentScripts/rendererBundle/contentScript/types.js
 packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/addPluginAssets.js
 packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/afterFullPageRender.js
 packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/makeResourceModel.js
+packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/oaklinPdfViewer.js
 packages/app-mobile/contentScripts/rendererBundle/types.js
 packages/app-mobile/contentScripts/rendererBundle/useWebViewSetup.js
 packages/app-mobile/contentScripts/rendererBundle/utils/useContentScripts.js

@@ -1,0 +1,287 @@
+// Oaklin: PDF viewer inside the note. Shows the first page as a picture right away (rendered by the app) and
+// switches to pdf.js (bundled in the app assets) for paging, zooming and selecting text.
+
+interface PdfViewport { width: number; height: number }
+interface PdfRenderTask { promise: Promise<void> }
+interface PdfPage {
+	getViewport(options: { scale: number }): PdfViewport;
+	render(options: { canvasContext: CanvasRenderingContext2D; viewport: PdfViewport; transform?: number[] }): PdfRenderTask;
+	getTextContent(): Promise<unknown>;
+}
+interface PdfDocument {
+	numPages: number;
+	getPage(pageNumber: number): Promise<PdfPage>;
+}
+interface PdfJsLib {
+	GlobalWorkerOptions: { workerSrc: string };
+	getDocument(options: { url: string; standardFontDataUrl: string; isEvalSupported: boolean }): { promise: Promise<PdfDocument> };
+	renderTextLayer(options: { textContent: unknown; container: HTMLElement; viewport: PdfViewport; textDivs: HTMLElement[] }): { promise: Promise<void> };
+}
+
+export interface PdfPreviewData {
+	dataUrl: string;
+	pages: number;
+	fileUrl: string;
+}
+
+interface ViewerWindow extends Window {
+	pdfjsLib?: PdfJsLib;
+	'pdfjs-dist/build/pdf'?: PdfJsLib;
+	exports?: Record<string, PdfJsLib>;
+	ReactNativeWebView?: { postMessage(message: string): void };
+	oaklinShowPdfPreview?: (resourceId: string, data: PdfPreviewData)=> void;
+}
+
+declare const window: ViewerWindow;
+
+const assetBase = 'file:///android_asset/oaklin-pdfjs/';
+const zoomLevels = [1, 1.5, 2, 3];
+
+let pdfJsPromise: Promise<PdfJsLib>|null = null;
+
+const loadPdfJs = () => {
+	if (!pdfJsPromise) {
+		pdfJsPromise = new Promise((resolve, reject) => {
+			if (window.pdfjsLib) {
+				resolve(window.pdfjsLib);
+				return;
+			}
+			const script = document.createElement('script');
+			script.src = `${assetBase}pdf.min.js`;
+			script.onload = () => {
+				// The UMD build attaches itself elsewhere if the page happens to define "exports"
+				const lib = window.pdfjsLib ?? window['pdfjs-dist/build/pdf'] ?? window.exports?.['pdfjs-dist/build/pdf'];
+				if (!lib) {
+					reject(new Error('pdf.js did not load'));
+					return;
+				}
+				lib.GlobalWorkerOptions.workerSrc = `${assetBase}pdf.worker.min.js`;
+				resolve(lib);
+			};
+			script.onerror = () => {
+				pdfJsPromise = null;
+				reject(new Error('pdf.js not available'));
+			};
+			document.head.appendChild(script);
+		});
+	}
+	return pdfJsPromise;
+};
+
+const styleId = 'oaklin-pdf-viewer-style';
+const addStyle = () => {
+	if (document.getElementById(styleId)) return;
+	const style = document.createElement('style');
+	style.id = styleId;
+	style.textContent = `
+		.oaklin-pdf { margin: 8px 0 16px; max-width: 640px; }
+		.oaklin-pdf-page { position: relative; overflow: auto; max-height: 75vh; border-radius: 10px;
+			border: 1px solid rgba(128,128,128,.35); box-shadow: 0 2px 6px rgba(0,0,0,.15); background: #fff; touch-action: pan-x pan-y pinch-zoom; }
+		.oaklin-pdf-page img, .oaklin-pdf-page canvas { display: block; }
+		.oaklin-pdf-sheet { position: relative; margin: 0 auto; }
+		.oaklin-pdf-bar { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; font-size: 0.9em; }
+		.oaklin-pdf-bar button { border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; border-radius: 16px;
+			min-width: 36px; height: 32px; padding: 0 10px; font-size: 1em; }
+		.oaklin-pdf-bar button:disabled { opacity: .35; }
+		.oaklin-pdf-bar .oaklin-pdf-label { flex: 1; text-align: center; opacity: .8; }
+		.oaklin-pdf-message { padding: 10px; font-size: 0.9em; opacity: .8; }
+		.oaklin-pdf .textLayer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0.25; line-height: 1; }
+		.oaklin-pdf .textLayer span, .oaklin-pdf .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+		.oaklin-pdf .textLayer ::selection { background: rgb(0, 100, 255); }
+	`;
+	document.head.appendChild(style);
+};
+
+const button = (label: string, title: string) => {
+	const element = document.createElement('button');
+	element.type = 'button';
+	element.textContent = label;
+	element.title = title;
+	element.setAttribute('aria-label', title);
+	return element;
+};
+
+const createViewer = (link: HTMLAnchorElement, data: PdfPreviewData) => {
+	addStyle();
+	const root = document.createElement('div');
+	root.className = 'oaklin-pdf';
+
+	const pageBox = document.createElement('div');
+	pageBox.className = 'oaklin-pdf-page';
+	const preview = document.createElement('img');
+	preview.src = data.dataUrl;
+	preview.alt = link.textContent ?? 'PDF';
+	preview.style.width = '100%';
+	pageBox.appendChild(preview);
+
+	const bar = document.createElement('div');
+	bar.className = 'oaklin-pdf-bar';
+	const previous = button('‹', 'Vorherige Seite');
+	const label = document.createElement('span');
+	label.className = 'oaklin-pdf-label';
+	const next = button('›', 'Nächste Seite');
+	const zoomOut = button('−', 'Verkleinern');
+	const zoomIn = button('+', 'Vergrößern');
+	const open = button('Öffnen', 'Im PDF-Programm öffnen');
+	bar.append(previous, label, next, zoomOut, zoomIn, open);
+
+	root.append(pageBox, bar);
+	link.insertAdjacentElement('afterend', root);
+
+	let pageNumber = 1;
+	let pageCount = data.pages || 1;
+	let zoomIndex = 0;
+	let pdf: PdfDocument|null = null;
+	let loading: Promise<PdfDocument|null>|null = null;
+	let renderId = 0;
+
+	const updateBar = () => {
+		label.textContent = `Seite ${pageNumber} / ${pageCount}`;
+		previous.disabled = pageNumber <= 1;
+		next.disabled = pageNumber >= pageCount;
+		zoomOut.disabled = zoomIndex === 0;
+		zoomIn.disabled = zoomIndex === zoomLevels.length - 1;
+	};
+
+	const showMessage = (text: string) => {
+		const message = document.createElement('div');
+		message.className = 'oaklin-pdf-message';
+		message.textContent = text;
+		pageBox.appendChild(message);
+	};
+
+	const loadDocument = () => {
+		if (!loading) {
+			loading = (async () => {
+				try {
+					const lib = await loadPdfJs();
+					pdf = await lib.getDocument({ url: data.fileUrl, standardFontDataUrl: `${assetBase}standard_fonts/`, isEvalSupported: false }).promise;
+					pageCount = pdf.numPages;
+					updateBar();
+					return pdf;
+				} catch (error) {
+					loading = null;
+					showMessage(`Das PDF lässt sich hier nicht anzeigen (${(error as Error).message}). „Öffnen“ zeigt es im PDF-Programm.`);
+					return null;
+				}
+			})();
+		}
+		return loading;
+	};
+
+	const renderPage = async () => {
+		const documentToRender = await loadDocument();
+		if (!documentToRender) return;
+		const id = ++renderId;
+		const page = await documentToRender.getPage(pageNumber);
+		const fitScale = Math.max(0.1, (pageBox.clientWidth - 2) / page.getViewport({ scale: 1 }).width);
+		const viewport = page.getViewport({ scale: fitScale * zoomLevels[zoomIndex] });
+		const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+
+		const sheet = document.createElement('div');
+		sheet.className = 'oaklin-pdf-sheet';
+		sheet.style.width = `${Math.floor(viewport.width)}px`;
+		sheet.style.height = `${Math.floor(viewport.height)}px`;
+
+		const canvas = document.createElement('canvas');
+		canvas.width = Math.floor(viewport.width * pixelRatio);
+		canvas.height = Math.floor(viewport.height * pixelRatio);
+		canvas.style.width = `${Math.floor(viewport.width)}px`;
+		canvas.style.height = `${Math.floor(viewport.height)}px`;
+		sheet.appendChild(canvas);
+
+		const textLayer = document.createElement('div');
+		textLayer.className = 'textLayer';
+		sheet.appendChild(textLayer);
+
+		const context = canvas.getContext('2d');
+		if (!context) return;
+		await page.render({
+			canvasContext: context,
+			viewport,
+			transform: pixelRatio !== 1 ? [pixelRatio, 0, 0, pixelRatio, 0, 0] : undefined,
+		}).promise;
+		if (id !== renderId) return;
+
+		pageBox.replaceChildren(sheet);
+		pageBox.scrollTop = 0;
+		try {
+			const textContent = await page.getTextContent();
+			const lib = await loadPdfJs();
+			await lib.renderTextLayer({ textContent, container: textLayer, viewport, textDivs: [] }).promise;
+		} catch {
+			// Selecting text is optional
+		}
+	};
+
+	const goTo = (target: number) => {
+		pageNumber = Math.max(1, Math.min(pageCount, target));
+		updateBar();
+		void renderPage();
+	};
+
+	previous.addEventListener('click', () => goTo(pageNumber - 1));
+	next.addEventListener('click', () => goTo(pageNumber + 1));
+	zoomIn.addEventListener('click', () => {
+		zoomIndex = Math.min(zoomLevels.length - 1, zoomIndex + 1);
+		updateBar();
+		void renderPage();
+	});
+	zoomOut.addEventListener('click', () => {
+		zoomIndex = Math.max(0, zoomIndex - 1);
+		updateBar();
+		void renderPage();
+	});
+	open.addEventListener('click', () => link.click());
+	preview.addEventListener('click', () => { void renderPage(); });
+
+	// Swiping turns pages as long as the page is not zoomed in (then swiping scrolls)
+	let touchStartX: number|null = null;
+	let touchStartY = 0;
+	pageBox.addEventListener('touchstart', event => {
+		if (event.touches.length !== 1 || zoomIndex !== 0) {
+			touchStartX = null;
+			return;
+		}
+		touchStartX = event.touches[0].clientX;
+		touchStartY = event.touches[0].clientY;
+	}, { passive: true });
+	pageBox.addEventListener('touchend', event => {
+		if (touchStartX === null) return;
+		const dx = event.changedTouches[0].clientX - touchStartX;
+		const dy = event.changedTouches[0].clientY - touchStartY;
+		touchStartX = null;
+		if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+		goTo(dx < 0 ? pageNumber + 1 : pageNumber - 1);
+	}, { passive: true });
+
+	updateBar();
+};
+
+const pdfLinks = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-resource-id]'))
+	.filter(link => !!link.querySelector('.resource-icon.fa-file-pdf'));
+
+const setupPdfViewers = () => {
+	const requestViewers = () => {
+		for (const link of pdfLinks()) {
+			const id = link.getAttribute('data-resource-id');
+			// A re-rendered note has new link elements, which ask again (the first page is cached by then)
+			if (!id || link.dataset.oaklinPdf) continue;
+			link.dataset.oaklinPdf = 'requested';
+			window.ReactNativeWebView?.postMessage(`oaklinPdf:${id}`);
+		}
+	};
+
+	window.oaklinShowPdfPreview = (resourceId, data) => {
+		for (const link of pdfLinks()) {
+			if (link.getAttribute('data-resource-id') !== resourceId || link.dataset.oaklinPdf === 'shown') continue;
+			link.dataset.oaklinPdf = 'shown';
+			createViewer(link, data);
+		}
+	};
+
+	requestViewers();
+	new MutationObserver(() => requestViewers()).observe(document.body, { childList: true, subtree: true });
+};
+
+export default setupPdfViewers;

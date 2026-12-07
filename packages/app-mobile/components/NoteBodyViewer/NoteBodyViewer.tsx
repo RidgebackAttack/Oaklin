@@ -78,7 +78,7 @@ function NoteBodyViewer(props: Props) {
 		const resourceId = message.slice('oaklinPdf:'.length);
 		void pdfPreview(resourceId).then(preview => {
 			if (!preview) return;
-			webviewRef.current?.injectJS(`window.oaklinShowPdfPreview && window.oaklinShowPdfPreview(${JSON.stringify(resourceId)}, ${JSON.stringify(preview.dataUrl)}, ${preview.pages});`);
+			webviewRef.current?.injectJS(`window.oaklinShowPdfPreview && window.oaklinShowPdfPreview(${JSON.stringify(resourceId)}, ${JSON.stringify(preview)});`);
 		});
 	}, [onPostMessageJoplin]);
 
