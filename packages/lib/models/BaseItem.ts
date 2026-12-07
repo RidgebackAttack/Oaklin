@@ -242,6 +242,13 @@ export default class BaseItem extends BaseModel {
 	// Such items make the synchroniser stop early (see processingPathTwice in Synchronizer).
 	private static readonly oaklinFutureTables_ = ['notes', 'folders', 'resources', 'tags', 'note_tags'];
 
+	// Oaklin: size of the profile database in bytes
+	public static async oaklinDatabaseSize() {
+		const pageCount = await this.db().selectOne('PRAGMA page_count');
+		const pageSize = await this.db().selectOne('PRAGMA page_size');
+		return Number(pageCount?.page_count ?? 0) * Number(pageSize?.page_size ?? 0);
+	}
+
 	public static async oaklinFutureDatedCount(syncTarget: number, now: number) {
 		let count = 0;
 		for (const table of this.oaklinFutureTables_) {

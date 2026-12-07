@@ -98,6 +98,8 @@ import { checkSyncHealth } from './utils/oaklin/syncWatcher';
 import OaklinMapScreen from './components/screens/oaklin/MapScreen';
 import AudioMiniPlayer from './components/oaklin/AudioMiniPlayer';
 import LocationPopup from './components/oaklin/LocationPopup';
+import LocationEditor from './components/oaklin/LocationEditor';
+import OaklinStorageScreen from './components/screens/oaklin/StorageScreen';
 import ProfileEditor from './components/ProfileSwitcher/ProfileEditor';
 import sensorInfo, { SensorInfo } from './components/biometrics/sensorInfo';
 import { setDispatch } from './services/profiles';
@@ -800,6 +802,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 			Config: { screen: ConfigScreen },
 			DocumentScanner: { screen: DocumentScanner },
 			OaklinMap: { screen: OaklinMapScreen },
+			OaklinStorage: { screen: OaklinStorageScreen },
 		};
 
 
@@ -834,6 +837,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 							</View>
 							{ shouldShowMainContent && <AudioMiniPlayer/> }
 							<LocationPopup/>
+							<LocationEditor/>
 							<SyncWizard/>
 						</SideMenu>
 					</SafeAreaView>

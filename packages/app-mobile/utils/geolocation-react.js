@@ -28,6 +28,12 @@ class GeolocationReact {
 		return new Promise((resolve, reject) => {
 			Geolocation.getCurrentPosition(
 				data => {
+					// Oaklin: a position from the mobile network or the internet provider can be kilometres off,
+					// such a note gets no location instead of a wrong one
+					if (data && data.coords && data.coords.accuracy > 1000) {
+						reject(new Error(`Position too inaccurate: ${Math.round(data.coords.accuracy)} m`));
+						return;
+					}
 					resolve(data);
 				},
 				error => {

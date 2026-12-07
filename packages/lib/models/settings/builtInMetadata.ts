@@ -1156,6 +1156,18 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			appTypes: [AppType.Mobile],
 		},
 
+		'oaklin.askForLocation': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			appTypes: [AppType.Mobile],
+			label: () => 'Nach Standort fragen, wenn keiner ermittelbar ist',
+			description: () => 'Bei neuen Notizen ohne genauen Standort bietet Oaklin an, ihn auf der Karte festzulegen. Gilt nur, wenn „Standort speichern“ eingeschaltet ist.',
+			section: 'note',
+			storage: SettingStorage.File,
+			isGlobal: true,
+		},
+
 		'oaklin.attachmentCleanupTime': {
 			value: 0,
 			type: SettingItemType.Int,

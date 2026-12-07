@@ -102,6 +102,7 @@ import SearchEngine from '@joplin/lib/services/search/SearchEngine';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
 import { MenuOptionStyle, MenuOptionButton } from '../../BottomDrawerMenu';
 import { pinnedNoteIds, setNotePinned } from '../../../utils/oaklin/pinnedNotes';
+import { hasLocation, openLocationEditor } from '../../../utils/oaklin/locationEditor';
 import { noteAudioResources, playAudioResource } from '../../../utils/oaklin/audioPlayer';
 import { effectiveAttachmentMode, recordNoteOpened } from '../../../utils/oaklin/attachmentModes';
 
@@ -217,6 +218,34 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	private oaklinPinnedNoteId_ = '';
 
 	private oaklinAudio_: ResourceEntity[] = [];
+
+	private oaklinOpenLocationEditor_(notice = '') {
+		const note = this.state.note;
+		if (!note) return;
+		const setLocation = (lat: number, lon: number) => {
+			shared.noteComponent_change(this, 'latitude', Number(lat.toFixed(8)));
+			shared.noteComponent_change(this, 'longitude', Number(lon.toFixed(8)));
+			shared.noteComponent_change(this, 'altitude', 0);
+		};
+		openLocationEditor({
+			noteId: note.id,
+			title: note.title,
+			initial: hasLocation(note.latitude, note.longitude) ? { lat: Number(note.latitude), lon: Number(note.longitude) } : null,
+			notice,
+			onSave: setLocation,
+			onRemove: () => setLocation(0, 0),
+		});
+	}
+
+	public async oaklinAskForLocation(noteId: string) {
+		if (!Setting.value('oaklin.askForLocation') || this.state.note?.id !== noteId) return;
+		const answer = await shim.showMessageBox(
+			'Für diese neue Notiz war kein genauer Standort ermittelbar. Soll ich ihn auf der Karte festlegen?',
+			{ title: 'Standort', buttons: ['Festlegen', 'Ohne Standort', 'Nicht mehr fragen'], cancelId: 1 },
+		);
+		if (answer === 0) this.oaklinOpenLocationEditor_();
+		if (answer === 2) Setting.setValue('oaklin.askForLocation', false);
+	}
 
 	private oaklinRefreshPinned_(noteId: string) {
 		this.oaklinPinnedNoteId_ = noteId;
@@ -1866,6 +1895,12 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 
 		if (isSaved && !isDeleted) {
 			output.push({
+				title: 'Standort',
+				icon: 'material map-marker-outline',
+				onPress: () => this.oaklinOpenLocationEditor_(),
+			});
+
+			output.push({
 				title: this.oaklinPinned_ ? 'Nicht mehr anheften' : 'Anheften',
 				icon: this.oaklinPinned_ ? 'material pin-off-outline' : 'material pin-outline',
 				onPress: async () => {
@@ -2458,6 +2493,10 @@ const NoteScreenWrapper = (props: Props) => {
 			{...props}
 		/>
 	);
+};
+
+shared.onGeolocationUnavailable = (comp, noteId) => {
+	void (comp as unknown as NoteScreenComponent).oaklinAskForLocation(noteId);
 };
 
 const NoteScreen = connect((state: AppState) => {

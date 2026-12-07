@@ -112,6 +112,9 @@ interface Shared {
 	uninstallResourceHandling?: (refreshResourceHandler: ResourceHandler)=> void;
 
 	reloadNote?: (comp: BaseNoteScreenComponent, useDefaultEditorState?: boolean)=> Promise<NoteEntity>;
+
+	// Oaklin: set by the mobile app to offer choosing a location by hand
+	onGeolocationUnavailable?: (comp: BaseNoteScreenComponent, noteId: string)=> void;
 }
 
 const shared: Shared = {};
@@ -238,6 +241,7 @@ shared.saveNoteButton_press = async function(comp: BaseNoteScreenComponent, stat
 	if (isProvisionalNote) {
 		const updateGeoloc = async () => {
 			const geoNote: NoteEntity = await Note.updateGeolocation(note.id);
+			if (!geoNote && Setting.value('trackLocation') && shared.onGeolocationUnavailable) shared.onGeolocationUnavailable(comp, note.id);
 
 			// Read the latest state (not the closure `state`, which was captured
 			// before Note.save and doesn't include the auto-derived title).

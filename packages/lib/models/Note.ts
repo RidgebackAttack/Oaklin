@@ -429,6 +429,26 @@ export default class Note extends BaseItem {
 		`);
 	}
 
+	// Oaklin: notes stored at exactly this position, e.g. the approximate location of an internet provider
+	public static async oaklinIdsAtLocation(latitude: number, longitude: number): Promise<string[]> {
+		const rows = await this.db().selectAll(
+			'SELECT id FROM notes WHERE deleted_time = 0 AND ABS(CAST(latitude AS REAL) - ?) < 0.000001 AND ABS(CAST(longitude AS REAL) - ?) < 0.000001',
+			[latitude, longitude],
+		);
+		return rows.map(r => r.id as string);
+	}
+
+	// Oaklin: change a note's position without changing the date shown to the user
+	public static async oaklinSetLocation(noteId: string, latitude: number, longitude: number) {
+		return this.save({
+			id: noteId,
+			latitude: Number(latitude.toFixed(8)),
+			longitude: Number(longitude.toFixed(8)),
+			altitude: 0,
+			updated_time: Date.now(),
+		}, { autoTimestamp: false });
+	}
+
 	// Oaklin: all note bodies of the given notebooks, to find their attachments
 	public static async bodiesInFolders(folderIds: string[]): Promise<NoteEntity[]> {
 		if (!folderIds.length) return [];

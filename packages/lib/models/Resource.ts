@@ -170,6 +170,17 @@ export default class Resource extends BaseItem {
 		return { total: Number(row?.total ?? 0), downloaded: Number(row?.downloaded ?? 0) };
 	}
 
+	// Oaklin: attachments of the whole profile, and how many of them are on this device
+	public static async oaklinLocalStats() {
+		const row = await this.db().selectOne(`
+			SELECT COUNT(*) AS total,
+				SUM(CASE WHEN rls.fetch_status = ? THEN 1 ELSE 0 END) AS downloaded,
+				SUM(CASE WHEN rls.fetch_status = ? THEN r.size ELSE 0 END) AS downloaded_size
+			FROM resources r LEFT JOIN resource_local_states rls ON rls.resource_id = r.id
+		`, [Resource.FETCH_STATUS_DONE, Resource.FETCH_STATUS_DONE]);
+		return { total: Number(row?.total ?? 0), downloaded: Number(row?.downloaded ?? 0), downloadedSize: Number(row?.downloaded_size ?? 0) };
+	}
+
 	public static async evictLocalCopy(resourceId: string) {
 		const resource = await Resource.load(resourceId);
 		if (!resource) return;
