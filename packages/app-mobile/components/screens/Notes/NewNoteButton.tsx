@@ -8,6 +8,7 @@ import { useCallback, useMemo } from 'react';
 import Logger from '@joplin/utils/Logger';
 import NavService from '@joplin/lib/services/NavService';
 import { MenuOption } from '../../BottomDrawerMenu';
+import { openTemplatePicker } from '../../../utils/oaklin/noteTemplates';
 
 const logger = Logger.create('NewNoteButton');
 
@@ -44,6 +45,7 @@ const NewNoteButton: React.FC<Props> = () => {
 			attachmentMenuItem('material draw', _('Drawing'), AttachFileAction.AttachDrawing),
 			attachmentMenuItem('material microphone-outline', _('Recording'), AttachFileAction.RecordAudio),
 			{ isDivider: true },
+			{ icon: 'material file-document-multiple-outline', title: 'Aus Vorlage', onPress: () => openTemplatePicker(null) },
 			{ icon: 'material file-document-check-outline', title: _('New to-do'), onPress: () => makeNewNote(true), autoFocus: true },
 			{ icon: 'material file-document-outline', title: _('New note'), onPress: () => makeNewNote(false) },
 		];

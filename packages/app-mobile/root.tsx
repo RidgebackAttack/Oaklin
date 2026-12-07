@@ -99,6 +99,7 @@ import OaklinMapScreen from './components/screens/oaklin/MapScreen';
 import AudioMiniPlayer from './components/oaklin/AudioMiniPlayer';
 import LocationPopup from './components/oaklin/LocationPopup';
 import LocationEditor from './components/oaklin/LocationEditor';
+import TemplatePicker from './components/oaklin/TemplatePicker';
 import OaklinStorageScreen from './components/screens/oaklin/StorageScreen';
 import ProfileEditor from './components/ProfileSwitcher/ProfileEditor';
 import sensorInfo, { SensorInfo } from './components/biometrics/sensorInfo';
@@ -838,6 +839,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 							{ shouldShowMainContent && <AudioMiniPlayer/> }
 							<LocationPopup/>
 							<LocationEditor/>
+							<TemplatePicker/>
 							<SyncWizard/>
 						</SideMenu>
 					</SafeAreaView>

@@ -32,6 +32,7 @@ const mapHtml = ({ markers, connect, accentColor, dark }: Options) => `<!DOCTYPE
 	.stop { width: 28px; height: 28px; border-radius: 50%; background: ${accentColor}; color: #fff; border: 2px solid #fff;
 		box-shadow: 0 1px 4px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; font: bold 13px sans-serif; }
 	.me { width: 16px; height: 16px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(26,115,232,.35); }
+	.visited .stop, .visited .dot { background: #8a8a8a; opacity: .75; }
 	.dot { width: 16px; height: 16px; border-radius: 50%; background: ${accentColor}; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 	.popup-title { font-weight: bold; font-size: 15px; margin-bottom: 2px; }
 	.popup-folder { font-size: 13px; opacity: .7; margin-bottom: 8px; }
@@ -74,11 +75,13 @@ const mapHtml = ({ markers, connect, accentColor, dark }: Options) => `<!DOCTYPE
 	layer.addTo(map);
 
 	var points = [];
+	var markerElements = {};
 	markers.forEach(function(m) {
 		var icon = connect
 			? L.divIcon({ className: '', html: '<div class="stop">' + escapeHtml(String(m.order)) + '</div>', iconSize: [28, 28], iconAnchor: [14, 14] })
 			: L.divIcon({ className: '', html: '<div class="dot"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
 		var marker = L.marker([m.lat, m.lon], { icon: icon });
+		markerElements[m.id] = marker;
 		layer.addLayer(marker);
 		var popup = document.createElement('div');
 		popup.innerHTML = '<div class="popup-title">' + escapeHtml(m.title) + '</div>'
@@ -97,6 +100,18 @@ const mapHtml = ({ markers, connect, accentColor, dark }: Options) => `<!DOCTYPE
 
 	if (points.length === 1) map.setView(points[0], 16);
 	else map.fitBounds(points, { padding: [40, 40] });
+
+	window.oaklinMarkVisited = function(id) {
+		var marker = markerElements[id];
+		var element = marker && marker.getElement && marker.getElement();
+		if (element) element.classList.add('visited');
+	};
+	window.oaklinResetVisited = function() {
+		Object.keys(markerElements).forEach(function(id) {
+			var element = markerElements[id].getElement && markerElements[id].getElement();
+			if (element) element.classList.remove('visited');
+		});
+	};
 
 	var me = null;
 	var accuracyCircle = null;

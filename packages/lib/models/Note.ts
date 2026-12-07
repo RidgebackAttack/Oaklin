@@ -429,6 +429,18 @@ export default class Note extends BaseItem {
 		`);
 	}
 
+	// Oaklin: templates as used by the "Templates" plugin: notes tagged "template" or in a notebook "Templates"
+	public static async oaklinTemplates(): Promise<NoteEntity[]> {
+		return this.db().selectAll(`
+			SELECT id, title, body, is_todo, parent_id FROM notes
+			WHERE deleted_time = 0 AND is_conflict = 0 AND encryption_applied = 0 AND (
+				id IN (SELECT note_id FROM note_tags WHERE tag_id IN (SELECT id FROM tags WHERE lower(title) IN ('template', 'vorlage')))
+				OR parent_id IN (SELECT id FROM folders WHERE deleted_time = 0 AND lower(title) IN ('templates', 'vorlagen'))
+			)
+			ORDER BY title COLLATE NOCASE
+		`);
+	}
+
 	// Oaklin: notes stored at exactly this position, e.g. the approximate location of an internet provider
 	public static async oaklinIdsAtLocation(latitude: number, longitude: number): Promise<string[]> {
 		const rows = await this.db().selectAll(
