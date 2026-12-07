@@ -28,7 +28,8 @@ interface ViewerWindow extends Window {
 	pdfjsLib?: PdfJsLib;
 	'pdfjs-dist/build/pdf'?: PdfJsLib;
 	exports?: Record<string, PdfJsLib>;
-	ReactNativeWebView?: { postMessage(message: string): void };
+	// Joplin's channel from the note viewer to the app (see contentScript/index.ts)
+	joplinPostMessage_?: (message: string, args: unknown)=> void;
 	oaklinShowPdfPreview?: (resourceId: string, data: PdfPreviewData)=> void;
 }
 
@@ -259,7 +260,7 @@ const createViewer = (link: HTMLAnchorElement, data: PdfPreviewData) => {
 };
 
 const pdfLinks = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-resource-id]'))
-	.filter(link => !!link.querySelector('.resource-icon.fa-file-pdf'));
+	.filter(link => !!link.querySelector('.resource-icon.fa-file-pdf') || /\.pdf\s*$/i.test(link.textContent ?? ''));
 
 const setupPdfViewers = () => {
 	const requestViewers = () => {
@@ -268,7 +269,7 @@ const setupPdfViewers = () => {
 			// A re-rendered note has new link elements, which ask again (the first page is cached by then)
 			if (!id || link.dataset.oaklinPdf) continue;
 			link.dataset.oaklinPdf = 'requested';
-			window.ReactNativeWebView?.postMessage(`oaklinPdf:${id}`);
+			window.joplinPostMessage_?.(`oaklinPdf:${id}`, {});
 		}
 	};
 
