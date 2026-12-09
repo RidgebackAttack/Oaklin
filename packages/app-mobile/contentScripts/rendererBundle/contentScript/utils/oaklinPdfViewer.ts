@@ -139,12 +139,14 @@ const createViewer = (link: HTMLAnchorElement, data: PdfPreviewData) => {
 	root.append(toggle, body);
 	link.insertAdjacentElement('afterend', root);
 
+	let isShown = false;
 	const setShown = (shown: boolean) => {
+		isShown = shown;
 		body.hidden = !shown;
 		toggle.textContent = shown ? '▾ Vorschau ausblenden' : '▸ Vorschau anzeigen';
 		toggle.setAttribute('aria-expanded', `${shown}`);
 	};
-	toggle.addEventListener('click', () => setShown(body.hidden));
+	toggle.addEventListener('click', () => setShown(!isShown));
 	setShown(data.shown !== false);
 
 	let pageNumber = 1;
