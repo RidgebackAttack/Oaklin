@@ -22,6 +22,7 @@ export interface PdfPreviewData {
 	dataUrl: string;
 	pages: number;
 	fileUrl: string;
+	shown: boolean;
 }
 
 interface ViewerWindow extends Window {
@@ -85,6 +86,9 @@ const addStyle = () => {
 			min-width: 36px; height: 32px; padding: 0 10px; font-size: 1em; }
 		.oaklin-pdf-bar button:disabled { opacity: .35; }
 		.oaklin-pdf-bar .oaklin-pdf-label { flex: 1; text-align: center; opacity: .8; }
+		.oaklin-pdf-toggle { border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; border-radius: 16px;
+			height: 32px; padding: 0 12px; font-size: 0.9em; margin-bottom: 6px; }
+		.oaklin-pdf-body[hidden] { display: none; }
 		.oaklin-pdf-message { padding: 10px; font-size: 0.9em; opacity: .8; }
 		.oaklin-pdf .textLayer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0.25; line-height: 1; }
 		.oaklin-pdf .textLayer span, .oaklin-pdf .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
@@ -126,8 +130,22 @@ const createViewer = (link: HTMLAnchorElement, data: PdfPreviewData) => {
 	const open = button('Öffnen', 'Im PDF-Programm öffnen');
 	bar.append(previous, label, next, zoomOut, zoomIn, open);
 
-	root.append(pageBox, bar);
+	const toggle = document.createElement('button');
+	toggle.type = 'button';
+	toggle.className = 'oaklin-pdf-toggle';
+	const body = document.createElement('div');
+	body.className = 'oaklin-pdf-body';
+	body.append(pageBox, bar);
+	root.append(toggle, body);
 	link.insertAdjacentElement('afterend', root);
+
+	const setShown = (shown: boolean) => {
+		body.hidden = !shown;
+		toggle.textContent = shown ? '▾ Vorschau ausblenden' : '▸ Vorschau anzeigen';
+		toggle.setAttribute('aria-expanded', `${shown}`);
+	};
+	toggle.addEventListener('click', () => setShown(body.hidden));
+	setShown(data.shown !== false);
 
 	let pageNumber = 1;
 	let pageCount = data.pages || 1;

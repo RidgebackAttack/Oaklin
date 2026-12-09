@@ -1168,6 +1168,18 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			isGlobal: true,
 		},
 
+		'oaklin.pdfPreviewShown': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			appTypes: [AppType.Mobile],
+			label: () => 'PDF-Vorschau in Notizen anzeigen',
+			description: () => 'Legt fest, ob PDF-Anhänge in der Notiz aufgeklappt mit Seitenansicht erscheinen. Mit dem Knopf „Vorschau“ unter dem PDF lässt sie sich jederzeit ein- oder ausblenden.',
+			section: 'note',
+			storage: SettingStorage.File,
+			isGlobal: true,
+		},
+
 		'oaklin.attachmentCleanupTime': {
 			value: 0,
 			type: SettingItemType.Int,

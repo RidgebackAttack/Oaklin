@@ -12,6 +12,7 @@ export interface PdfPreview {
 	dataUrl: string;
 	pages: number;
 	fileUrl: string;
+	shown: boolean;
 }
 
 // First page of a PDF attachment as an image for the note viewer, or null if it cannot be shown
@@ -28,7 +29,7 @@ export const pdfPreview = async (resourceId: string): Promise<PdfPreview|null> =
 		const path: string = await renderer.renderFirstPage(source, output, previewWidth);
 		const pages: number = await renderer.pageCount(source);
 		const base64 = await shim.fsDriver().readFile(path, 'base64');
-		return { dataUrl: `data:image/jpeg;base64,${base64}`, pages, fileUrl: `file://${source}` };
+		return { dataUrl: `data:image/jpeg;base64,${base64}`, pages, fileUrl: `file://${source}`, shown: Setting.value('oaklin.pdfPreviewShown') };
 	} catch (error) {
 		logger.info(`No preview for ${resourceId}`, error);
 		return null;
