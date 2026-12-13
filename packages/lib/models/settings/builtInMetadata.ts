@@ -1158,7 +1158,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 
 		// Oaklin: notes really opened on this device, newest first (sidebar "Zuletzt geöffnet" and the home screen widget)
 		'oaklin.recentNotes': {
-			value: [],
+			value: [] as { id: string; time: number }[],
 			type: SettingItemType.Array,
 			public: false,
 			appTypes: [AppType.Mobile],
