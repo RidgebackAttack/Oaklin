@@ -76,8 +76,57 @@ window.oaklinSetNoteNavigation = data => {
 	if (document.body) render();
 };
 
+// Swiping left opens the next note, swiping right the previous one. Swipes that start on something that scrolls or
+// swipes sideways itself (PDF viewer, tables, code, formulas, form fields) or close to the screen edges are ignored.
+const edgeMargin = 28;
+const ownGestureSelector = '.oaklin-pdf, table, pre, code, .katex-display, input, textarea, select, [contenteditable="true"]';
+
+const scrollsSideways = (target: Element|null) => {
+	for (let element = target; element && element !== document.body; element = element.parentElement) {
+		if (element.scrollWidth > element.clientWidth + 2) {
+			const overflow = getComputedStyle(element).overflowX;
+			if (overflow === 'auto' || overflow === 'scroll') return true;
+		}
+	}
+	return false;
+};
+
+let swipeStart: { x: number; y: number; time: number }|null = null;
+
+const onTouchStart = (event: TouchEvent) => {
+	swipeStart = null;
+	if (event.touches.length !== 1 || !current || (!current.previous && !current.next)) return;
+	const touch = event.touches[0];
+	if (touch.clientX < edgeMargin || touch.clientX > window.innerWidth - edgeMargin) return;
+	const target = event.target instanceof Element ? event.target : null;
+	if (target?.closest(ownGestureSelector) || scrollsSideways(target)) return;
+	swipeStart = { x: touch.clientX, y: touch.clientY, time: Date.now() };
+};
+
+const onTouchEnd = (event: TouchEvent) => {
+	const start = swipeStart;
+	swipeStart = null;
+	if (!start || !current || event.changedTouches.length !== 1) return;
+	const touch = event.changedTouches[0];
+	const dx = touch.clientX - start.x;
+	const dy = touch.clientY - start.y;
+	if (Date.now() - start.time > 700 || Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2.5) return;
+	if (window.getSelection()?.toString()) return;
+	const direction = dx < 0 ? 'next' : 'previous';
+	if (!current[direction]) return;
+	window.joplinPostMessage_?.(`oaklinNav:${direction}`, {});
+};
+
+let swipeListening = false;
+
 const setupNoteNavigation = () => {
 	render();
+	if (!swipeListening) {
+		swipeListening = true;
+		document.addEventListener('touchstart', onTouchStart, { passive: true });
+		document.addEventListener('touchend', onTouchEnd, { passive: true });
+		document.addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
+	}
 };
 
 export default setupNoteNavigation;

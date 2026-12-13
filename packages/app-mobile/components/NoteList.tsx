@@ -19,7 +19,7 @@ import { getTrashFolderId } from '@joplin/lib/services/trash';
 import { useFolderColors } from '../utils/oaklin/folderColors';
 import NotebookBanner from './oaklin/NotebookBanner';
 import EmptyState from './oaklin/EmptyState';
-import { registerSequence } from '../utils/oaklin/noteSequence';
+import { registerListSequence } from '../utils/oaklin/noteSequence';
 
 interface NoteListProps {
 	themeId: number;
@@ -155,7 +155,7 @@ class NoteListComponent extends Component<NoteListProps> {
 			const columns = tiles ? Math.max(2, Math.floor((this.listWidth_ || 360) / 170)) : 1;
 			const folderTitles = this.folderTitles_();
 			const items = this.sortedItems_();
-			registerSequence('notes', items.map(note => note.id));
+			registerListSequence(this.props.items.map(note => note.id));
 			return <FlatList
 				ref={ref => { this.rootRef_ = ref; }}
 				key={`columns-${columns}`}

@@ -1,10 +1,10 @@
 import Note from '@joplin/lib/models/Note';
 import Setting from '@joplin/lib/models/Setting';
 import { stateUtils } from '@joplin/lib/reducer';
-import { pinnedNoteIds } from './pinnedNotes';
 
 // Oaklin: order of notes for "previous/next note". Lists register their order; opening a note from a list makes
-// that order the active one. Notes opened from elsewhere use the order of their notebook.
+// that order the active one. Notes opened from elsewhere use the order of their notebook. "Next" always means
+// ascending in the sort field (older to newer, A to Z), even when the list shows the newest note first.
 export type SequenceSource = 'notes'|'search'|'other';
 
 export interface NoteNeighbour {
@@ -19,6 +19,13 @@ export interface NoteNeighbours {
 
 const lists = new Map<SequenceSource, string[]>();
 let active: string[] = [];
+
+const isDescending = () => Setting.value('notes.sortOrder.field') !== 'order' && !!Setting.value('notes.sortOrder.reverse');
+
+// noteIds in the order of the note list (without pinned notes moved to the top)
+export const registerListSequence = (noteIds: string[]) => {
+	lists.set('notes', isDescending() ? noteIds.slice().reverse() : noteIds);
+};
 
 export const registerSequence = (source: SequenceSource, noteIds: string[]) => {
 	lists.set(source, noteIds);
@@ -38,9 +45,8 @@ const notebookSequence = async (folderId: string) => {
 		showCompletedTodos: Setting.value('showCompletedTodos'),
 		fields: ['id'],
 	});
-	const pinned = await pinnedNoteIds();
 	const ids = notes.map(note => note.id);
-	return ids.filter(id => pinned.has(id)).concat(ids.filter(id => !pinned.has(id)));
+	return isDescending() ? ids.reverse() : ids;
 };
 
 const neighbour = async (noteId: string|undefined): Promise<NoteNeighbour|null> => {

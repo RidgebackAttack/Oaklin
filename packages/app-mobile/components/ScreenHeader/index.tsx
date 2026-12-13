@@ -424,20 +424,20 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 		const renderNoteArrows = () => {
 			if (!this.props.onPreviousNote && !this.props.onNextNote) return null;
 			const theme = themeStyle(themeId);
-			const arrow = (label: string, description: string, onPress: (()=> void)|undefined) => (
+			const arrow = (iconName: string, description: string, onPress: (()=> void)|undefined) => (
 				<TouchableOpacity
 					onPress={onPress}
 					disabled={!onPress}
 					accessibilityRole='button'
 					accessibilityLabel={description}
-					style={{ paddingHorizontal: 7, paddingVertical: 2, opacity: onPress ? 1 : 0.3 }}
+					style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: onPress ? 1 : 0.3 }}
 				>
-					<Text style={{ color: theme.color4, fontSize: 26, lineHeight: 30 }}>{label}</Text>
+					<Icon name={iconName} style={{ color: theme.color4, fontSize: 30 }} accessibilityLabel={null}/>
 				</TouchableOpacity>
 			);
 			return <>
-				{arrow('‹', 'Vorherige Notiz', this.props.onPreviousNote)}
-				{arrow('›', 'Nächste Notiz', this.props.onNextNote)}
+				{arrow('ionicon chevron-back', 'Vorherige Notiz', this.props.onPreviousNote)}
+				{arrow('ionicon chevron-forward', 'Nächste Notiz', this.props.onNextNote)}
 			</>;
 		};
 
