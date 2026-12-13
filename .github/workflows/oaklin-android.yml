@@ -48,12 +48,17 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Check signing password
+      - name: Check signing secrets
         env:
           OAKLIN_KEYSTORE_PASSWORD: ${{ secrets.OAKLIN_KEYSTORE_PASSWORD }}
+          OAKLIN_KEYSTORE_B64: ${{ secrets.OAKLIN_KEYSTORE_B64 }}
         run: |
           if [ -z "$OAKLIN_KEYSTORE_PASSWORD" ]; then
             echo "::error::Secret OAKLIN_KEYSTORE_PASSWORD fehlt (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          if [ -z "$OAKLIN_KEYSTORE_B64" ]; then
+            echo "::error::Secret OAKLIN_KEYSTORE_B64 fehlt (Signaturschlüssel als Base64, Settings > Secrets and variables > Actions)."
             exit 1
           fi
 
@@ -152,11 +157,16 @@ jobs:
       - name: Assemble Android release
         env:
           OAKLIN_KEYSTORE_PASSWORD: ${{ secrets.OAKLIN_KEYSTORE_PASSWORD }}
+          OAKLIN_KEYSTORE_B64: ${{ secrets.OAKLIN_KEYSTORE_B64 }}
         run: |
+          # The signing key lives only in the secret; write it to a temp file for this build
+          KEYSTORE="${RUNNER_TEMP}/oaklin-release.p12"
+          printf '%s' "$OAKLIN_KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          trap 'rm -f "$KEYSTORE"' EXIT
           cd packages/app-mobile/android
           ./gradlew assembleRelease \
             -PreactNativeArchitectures=arm64-v8a \
-            -PJOPLIN_RELEASE_STORE_FILE="${GITHUB_WORKSPACE}/oaklin/oaklin-release.p12" \
+            -PJOPLIN_RELEASE_STORE_FILE="$KEYSTORE" \
             -PJOPLIN_RELEASE_STORE_PASSWORD="$OAKLIN_KEYSTORE_PASSWORD" \
             -PJOPLIN_RELEASE_KEY_ALIAS=oaklin \
             -PJOPLIN_RELEASE_KEY_PASSWORD="$OAKLIN_KEYSTORE_PASSWORD"

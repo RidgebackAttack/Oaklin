@@ -51,7 +51,7 @@ Alle Änderungen sind bewusst klein gehalten, damit neue Joplin-Versionen sich o
 - `note-style.css` – Notizstil (hell; die Nacht-Fassung entsteht aus dem Block „OAKTRAILS DARK“). Daraus wird `packages/lib/themes/oakTrailsNoteCss.ts` erzeugt (plus Schrift Tinos aus `fonts/`).
 - `build-assets.py` – erzeugt die TypeScript-Module aus den Dateien in diesem Ordner: `python3 oaklin/build-assets.py`.
 - `sidebar-logo.svg`, `sidebar-hills.svg` und die `-night`-Varianten – Logo oben und Hügellandschaft unten in der Seitenleiste; `watermark-night.svg` ist das Wasserzeichen der Nacht-Fassung. Daraus wird `packages/app-mobile/components/SideMenuContent/oaklinLogoSvg.ts` erzeugt.
-- `oaklin-release.p12` – Signaturschlüssel, verschlüsselt. Das Passwort liegt nur als GitHub-Secret `OAKLIN_KEYSTORE_PASSWORD` vor. Ohne diesen Schlüssel lassen sich Updates nicht über eine installierte Oaklin-Version installieren.
+- Signaturschlüssel: liegt nicht mehr im Repository, sondern nur noch als GitHub-Secret `OAKLIN_KEYSTORE_B64` (die .p12-Datei als Base64), das Passwort als Secret `OAKLIN_KEYSTORE_PASSWORD`. Der Bau schreibt den Schlüssel nur für die Dauer des Baus in eine temporäre Datei. Ohne diesen Schlüssel lassen sich Updates nicht über eine installierte Oaklin-Version installieren.
 
 ## Bauen und aktualisieren
 
