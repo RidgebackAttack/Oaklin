@@ -9,6 +9,7 @@ import { ScreenHeader } from '../../ScreenHeader';
 import { themeStyle } from '../../global-style';
 import { AppState } from '../../../utils/types';
 import { useFolderColors } from '../../../utils/oaklin/folderColors';
+import { activateSequence } from '../../../utils/oaklin/noteSequence';
 
 interface Props {
 	themeId: number;
@@ -123,7 +124,10 @@ const CalendarScreen: React.FC<Props> = ({ themeId, folders, dispatch }) => {
 						<TouchableOpacity
 							key={note.id}
 							style={[styles.card, { borderColor: theme.dividerColor, borderLeftColor: folderColors[note.parent_id] ?? accent, backgroundColor: theme.backgroundColor }]}
-							onPress={() => dispatch({ type: 'NAV_GO', routeName: 'Note', noteId: note.id })}
+							onPress={() => {
+								activateSequence('other', dayNotes.map(n => n.id));
+								dispatch({ type: 'NAV_GO', routeName: 'Note', noteId: note.id });
+							}}
 						>
 							<Text style={[styles.cardTitle, font, { color: theme.color }]} numberOfLines={2}>{note.is_todo ? (note.todo_completed ? '☑ ' : '☐ ') : ''}{note.title || 'Ohne Titel'}</Text>
 							<Text style={[styles.cardMeta, font, { color: theme.colorFaded }]}>{folderTitles.get(note.parent_id) ?? ''} · {twoDigits(time.getHours())}:{twoDigits(time.getMinutes())}</Text>

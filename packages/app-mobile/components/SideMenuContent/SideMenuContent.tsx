@@ -33,6 +33,7 @@ import SideMenuItem, { ToggleState } from './SideMenuItem';
 import BottomPanelActions from './BottomPanelActions';
 import ProfileChip from '../oaklin/ProfileChip';
 import { recentNotes, RecentNote } from '../../utils/oaklin/recentNotes';
+import { activateSequence } from '../../utils/oaklin/noteSequence';
 import NavService from '@joplin/lib/services/NavService';
 import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
 import { NoteLockPrompts } from '@joplin/lib/services/noteLock/noteLockPrompts';
@@ -600,6 +601,7 @@ const SideMenuContentComponent = (props: Props) => {
 					style={styles_.recentNote}
 					accessibilityRole='button'
 					onPress={() => {
+						activateSequence('other');
 						props.dispatch({ type: 'SIDE_MENU_CLOSE' });
 						props.dispatch({ type: 'NAV_GO', routeName: 'Note', noteId: note.id });
 					}}

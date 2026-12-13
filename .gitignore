@@ -1050,6 +1050,7 @@ packages/app-mobile/contentScripts/rendererBundle/contentScript/types.js
 packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/addPluginAssets.js
 packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/afterFullPageRender.js
 packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/makeResourceModel.js
+packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/oaklinNoteNavigation.js
 packages/app-mobile/contentScripts/rendererBundle/contentScript/utils/oaklinPdfViewer.js
 packages/app-mobile/contentScripts/rendererBundle/types.js
 packages/app-mobile/contentScripts/rendererBundle/useWebViewSetup.js
@@ -1147,6 +1148,7 @@ packages/app-mobile/utils/oaklin/locationLinks.js
 packages/app-mobile/utils/oaklin/loraFontFaceCss.js
 packages/app-mobile/utils/oaklin/moveNote.js
 packages/app-mobile/utils/oaklin/noteAttachments.js
+packages/app-mobile/utils/oaklin/noteSequence.js
 packages/app-mobile/utils/oaklin/noteTemplates.js
 packages/app-mobile/utils/oaklin/offlineFolder.js
 packages/app-mobile/utils/oaklin/pdfPreview.js

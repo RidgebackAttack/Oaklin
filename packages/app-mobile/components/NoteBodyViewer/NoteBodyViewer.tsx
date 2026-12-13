@@ -13,6 +13,7 @@ import { MarkupLanguage } from '@joplin/renderer';
 import shim from '@joplin/lib/shim';
 import { pdfPreview } from '../../utils/oaklin/pdfPreview';
 import { ReadingOptions, readingCssInjection } from '../../utils/oaklin/readingMode';
+import { NoteNeighbours } from '../../utils/oaklin/noteSequence';
 import CommandService from '@joplin/lib/services/CommandService';
 import { AppState } from '../../utils/types';
 import { connect } from 'react-redux';
@@ -41,6 +42,8 @@ interface Props {
 	pluginStates: PluginStates;
 	showNoteLinkIcon: boolean;
 	reading: ReadingOptions;
+	neighbours?: NoteNeighbours;
+	onNeighbourPress?: (direction: 'previous'|'next')=> void;
 }
 
 const onJoplinLinkClick = async (message: string) => {
@@ -72,7 +75,12 @@ function NoteBodyViewer(props: Props) {
 	});
 
 	// Oaklin: the viewer asks for pictures of PDF attachments, see afterFullPageRender
+	const onNeighbourPress = props.onNeighbourPress;
 	const onPostMessage = useCallback((message: string) => {
+		if (message === 'oaklinNav:previous' || message === 'oaklinNav:next') {
+			onNeighbourPress?.(message === 'oaklinNav:previous' ? 'previous' : 'next');
+			return;
+		}
 		if (!message.startsWith('oaklinPdf:')) {
 			onPostMessageJoplin(message);
 			return;
@@ -82,7 +90,7 @@ function NoteBodyViewer(props: Props) {
 			if (!preview) return;
 			webviewRef.current?.injectJS(`window.oaklinShowPdfPreview && window.oaklinShowPdfPreview(${JSON.stringify(resourceId)}, ${JSON.stringify(preview)});`);
 		});
-	}, [onPostMessageJoplin]);
+	}, [onPostMessageJoplin, onNeighbourPress]);
 
 	const { api: renderer, pageSetup, webViewEventHandlers, hasPluginScripts } = useWebViewSetup({
 		webviewRef,
@@ -108,9 +116,16 @@ function NoteBodyViewer(props: Props) {
 	});
 
 	const readingScript = useMemo(() => readingCssInjection(props.reading), [props.reading]);
+	const navigationScript = useMemo(() => {
+		const data = props.neighbours ? {
+			previous: props.neighbours.previous ? { title: props.neighbours.previous.title } : null,
+			next: props.neighbours.next ? { title: props.neighbours.next.title } : null,
+		} : null;
+		return `window.oaklinSetNoteNavigation && window.oaklinSetNoteNavigation(${JSON.stringify(data)});`;
+	}, [props.neighbours]);
 	const injectReading = useCallback(() => {
-		webviewRef.current?.injectJS(readingScript);
-	}, [readingScript]);
+		webviewRef.current?.injectJS(readingScript + navigationScript);
+	}, [readingScript, navigationScript]);
 	useEffect(() => {
 		injectReading();
 	}, [injectReading]);

@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { AppState } from '../../../utils/types';
 import { useFolderColors } from '../../../utils/oaklin/folderColors';
 import EmptyState from '../../oaklin/EmptyState';
+import { registerSequence } from '../../../utils/oaklin/noteSequence';
 
 interface Props {
 	query: string;
@@ -115,6 +116,7 @@ const SearchResults: React.FC<Props> = props => {
 	const folders = useSelector((state: AppState) => state.folders);
 	const folderColors = useFolderColors(folders);
 	const showEmpty = !!props.query.trim() && !isPending && !notes.length;
+	registerSequence('search', notes.map(note => note.id));
 
 	// To have the correct height on web, the progress bar needs to be wrapped:
 	const progressBar = <View aria-hidden={!progressVisible}>
@@ -128,7 +130,7 @@ const SearchResults: React.FC<Props> = props => {
 				data={notes}
 				extraData={highlightedWord}
 				keyExtractor={(item) => item.id}
-				renderItem={event => <NoteItem note={event.item} highlightedWord={highlightedWord} stripeColor={folderColors[event.item.parent_id]} />}
+				renderItem={event => <NoteItem note={event.item} highlightedWord={highlightedWord} stripeColor={folderColors[event.item.parent_id]} sequenceSource='search' />}
 				ListEmptyComponent={showEmpty ? <EmptyState themeId={themeId} variant='search' title='Nichts gefunden' message='Unter diesen Eichen liegt nichts dazu.'/> : null}
 			/>
 		</View>

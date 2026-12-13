@@ -76,7 +76,8 @@ const appReducer = (state = appDefaultState, action: any) => {
 			{
 				const currentRoute = state.route;
 
-				if (!historyGoingBack && historyCanGoBackTo(currentRoute)) {
+				// Oaklin: `replace` swaps the current screen without adding it to the history (previous/next note)
+				if (!historyGoingBack && !action.replace && historyCanGoBackTo(currentRoute)) {
 					const previousRoute = navHistory.length && navHistory[navHistory.length - 1];
 					const isDifferentRoute = !previousRoute || !fastDeepEqual(navHistory[navHistory.length - 1], currentRoute);
 

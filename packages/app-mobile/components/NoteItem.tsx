@@ -26,6 +26,7 @@ import noteAttachments, { NoteAttachments } from '../utils/oaklin/noteAttachment
 import SwipeableRow, { SwipeAction } from './oaklin/SwipeableRow';
 import { setNotePinned } from '../utils/oaklin/pinnedNotes';
 import { openMoveNote } from '../utils/oaklin/moveNote';
+import { activateSequence, SequenceSource } from '../utils/oaklin/noteSequence';
 
 interface Props {
 	dispatch: Dispatch;
@@ -40,6 +41,7 @@ interface Props {
 	folderTitle?: string;
 	stripeColor?: string;
 	swipeActions: boolean;
+	sequenceSource?: SequenceSource;
 }
 
 const pinnedAcornSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 32"><path d="M3 12 C3 6 23 6 23 12 L23 13 L3 13 Z" fill="#6B4423"/><path d="M13 3 L13 7" stroke="#6B4423" stroke-width="2.5" stroke-linecap="round"/><path d="M5 13 L21 13 C21 22 17 29 13 30 C9 29 5 22 5 13 Z" fill="#A86A35"/></svg>';
@@ -295,13 +297,14 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 				id: props.note.id,
 			});
 		} else {
+			activateSequence(props.sequenceSource ?? 'other');
 			props.dispatch({
 				type: 'NAV_GO',
 				routeName: 'Note',
 				noteId: props.note.id,
 			});
 		}
-	}, [props.note, props.noteSelectionEnabled, props.dispatch]);
+	}, [props.note, props.noteSelectionEnabled, props.dispatch, props.sequenceSource]);
 
 	const onLongPress = useCallback(() => {
 		const now = Date.now();

@@ -107,6 +107,7 @@ import { noteAudioResources, playAudioResource } from '../../../utils/oaklin/aud
 import { effectiveAttachmentMode, recordNoteOpened } from '../../../utils/oaklin/attachmentModes';
 import { recordRecentNote } from '../../../utils/oaklin/recentNotes';
 import ReadingPanel from '../../oaklin/ReadingPanel';
+import { NoteNeighbours, noteNeighbours } from '../../../utils/oaklin/noteSequence';
 
 const emptyArray: never[] = [];
 
@@ -158,6 +159,7 @@ interface ComponentProps extends Props {
 
 interface State {
 	readingPanelShown?: boolean;
+	noteNeighbours?: NoteNeighbours;
 	note: NoteEntity;
 	mode: NoteViewerMode;
 	readOnly: boolean;
@@ -758,7 +760,21 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		await ResourceFetcher.instance().markForDownload(resourceIds);
 	}
 
+	private refreshNeighbours_ = async () => {
+		const note = this.state.note;
+		if (!note?.id) return;
+		const neighbours = await noteNeighbours(note.id, note.parent_id);
+		if (this.state.note?.id === note.id) this.setState({ noteNeighbours: neighbours });
+	};
+
+	private goToNeighbour_ = (direction: 'previous'|'next') => {
+		const target = this.state.noteNeighbours?.[direction];
+		if (!target) return;
+		this.props.dispatch({ type: 'NAV_GO', routeName: 'Note', noteId: target.id, replace: true });
+	};
+
 	public componentDidUpdate(prevProps: ComponentProps, prevState: State) {
+		if (this.state.note?.id && prevState.note?.id !== this.state.note.id) void this.refreshNeighbours_();
 		if (this.doFocusUpdate_) {
 			this.doFocusUpdate_ = false;
 			this.scheduleFocusUpdate();
@@ -836,6 +852,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				routeName: 'Note',
 				noteId: noteId,
 				noteHash: noteHash,
+				// Oaklin: reloading the same note must not add it to the history a second time
+				replace: true,
 			});
 		}
 
@@ -2221,6 +2239,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 							onRequestEditResource={this.onEditResource}
 							onScroll={this.onBodyViewerScroll}
 							initialScrollPercent={this.lastBodyScroll}
+							neighbours={this.state.noteNeighbours}
+							onNeighbourPress={this.goToNeighbour_}
 						/>
 					);
 			} else {
@@ -2414,6 +2434,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			viewToggleButtonMode={viewEditToggleMode}
 			onViewTogglePress={this.toggleVisiblePanes}
 			onReadingButtonPress={this.state.mode === 'view' ? () => this.setState(state => ({ readingPanelShown: !state.readingPanelShown })) : undefined}
+			onPreviousNote={this.state.mode === 'view' && this.state.noteNeighbours?.previous ? () => this.goToNeighbour_('previous') : undefined}
+			onNextNote={this.state.mode === 'view' && this.state.noteNeighbours?.next ? () => this.goToNeighbour_('next') : undefined}
 			title={getDisplayParentTitle(this.state.note, this.state.folder)}
 		/>;
 

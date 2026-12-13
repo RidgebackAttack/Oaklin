@@ -19,6 +19,7 @@ import { getTrashFolderId } from '@joplin/lib/services/trash';
 import { useFolderColors } from '../utils/oaklin/folderColors';
 import NotebookBanner from './oaklin/NotebookBanner';
 import EmptyState from './oaklin/EmptyState';
+import { registerSequence } from '../utils/oaklin/noteSequence';
 
 interface NoteListProps {
 	themeId: number;
@@ -153,12 +154,14 @@ class NoteListComponent extends Component<NoteListProps> {
 			const tiles = this.props.layout === 'tiles';
 			const columns = tiles ? Math.max(2, Math.floor((this.listWidth_ || 360) / 170)) : 1;
 			const folderTitles = this.folderTitles_();
+			const items = this.sortedItems_();
+			registerSequence('notes', items.map(note => note.id));
 			return <FlatList
 				ref={ref => { this.rootRef_ = ref; }}
 				key={`columns-${columns}`}
 				numColumns={columns}
 				onLayout={this.onListLayout_}
-				data={this.sortedItems_()}
+				data={items}
 				renderItem={({ item, index }) => <NoteItem
 					note={item}
 					index={index}
@@ -166,6 +169,7 @@ class NoteListComponent extends Component<NoteListProps> {
 					tileColumns={tiles ? columns : undefined}
 					folderTitle={folderTitles?.get(item.parent_id)}
 					stripeColor={this.props.folderColors[item.parent_id]}
+					sequenceSource='notes'
 				/>}
 				ListHeaderComponent={this.banner_()}
 				extraData={this.pinnedIds_}

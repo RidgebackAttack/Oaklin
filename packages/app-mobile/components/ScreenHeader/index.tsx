@@ -92,6 +92,8 @@ interface ScreenHeaderProps {
 	themeId: number;
 	syncStarted?: boolean;
 	onReadingButtonPress?: ()=> void;
+	onPreviousNote?: ()=> void;
+	onNextNote?: ()=> void;
 }
 
 interface ScreenHeaderState {
@@ -419,6 +421,26 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			);
 		};
 
+		const renderNoteArrows = () => {
+			if (!this.props.onPreviousNote && !this.props.onNextNote) return null;
+			const theme = themeStyle(themeId);
+			const arrow = (label: string, description: string, onPress: (()=> void)|undefined) => (
+				<TouchableOpacity
+					onPress={onPress}
+					disabled={!onPress}
+					accessibilityRole='button'
+					accessibilityLabel={description}
+					style={{ paddingHorizontal: 7, paddingVertical: 2, opacity: onPress ? 1 : 0.3 }}
+				>
+					<Text style={{ color: theme.color4, fontSize: 26, lineHeight: 30 }}>{label}</Text>
+				</TouchableOpacity>
+			);
+			return <>
+				{arrow('‹', 'Vorherige Notiz', this.props.onPreviousNote)}
+				{arrow('›', 'Nächste Notiz', this.props.onNextNote)}
+			</>;
+		};
+
 		const renderViewToggleButton = () => {
 			const mode = this.props.viewToggleButtonMode ?? ViewToggleButtonMode.Hidden;
 			if (mode === ViewToggleButtonMode.Hidden || !this.props.onViewTogglePress) return null;
@@ -723,6 +745,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{searchButtonComp}
 			{deleteButtonComp}
 			{customDeleteButtonComp}
+			{renderNoteArrows()}
 			{renderReadingButton()}
 			{renderViewToggleButton()}
 		</>;

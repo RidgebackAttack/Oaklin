@@ -1,6 +1,7 @@
 import { RenderSettings, RendererSetupOptions } from '../Renderer';
 import { WebViewLib } from '../types';
 import setupPdfViewers from './oaklinPdfViewer';
+import setupNoteNavigation from './oaklinNoteNavigation';
 
 interface ExtendedWindow extends Window {
 	webviewLib: WebViewLib;
@@ -18,6 +19,7 @@ const afterFullPageRender = (
 			// Oaklin: notebooks can have their own download mode, so not-yet-downloaded attachments are always tappable
 			window.webviewLib.setupResourceManualDownload();
 			setupPdfViewers();
+			setupNoteNavigation();
 
 			const hash = renderSettings.noteHash;
 			const initialScrollPercent = renderSettings.initialScrollPercent;
