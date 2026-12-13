@@ -91,6 +91,7 @@ interface ScreenHeaderProps {
 
 	themeId: number;
 	syncStarted?: boolean;
+	onReadingButtonPress?: ()=> void;
 }
 
 interface ScreenHeaderState {
@@ -403,6 +404,21 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			});
 		};
 
+		const renderReadingButton = () => {
+			if (!this.props.onReadingButtonPress) return null;
+			const theme = themeStyle(themeId);
+			return (
+				<TouchableOpacity
+					onPress={this.props.onReadingButtonPress}
+					accessibilityRole='button'
+					accessibilityLabel='Lesemodus'
+					style={{ borderWidth: 1.5, borderColor: theme.color4, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 1, marginHorizontal: 6 }}
+				>
+					<Text style={{ color: theme.color4, fontSize: 17, fontWeight: 'bold', fontFamily: theme.appFontFamily }}>Aa</Text>
+				</TouchableOpacity>
+			);
+		};
+
 		const renderViewToggleButton = () => {
 			const mode = this.props.viewToggleButtonMode ?? ViewToggleButtonMode.Hidden;
 			if (mode === ViewToggleButtonMode.Hidden || !this.props.onViewTogglePress) return null;
@@ -594,7 +610,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 
 		const createTitleComponent = (hideableAfterTitleComponents: ReactElement) => {
 			const folderPickerOptions = this.props.folderPickerOptions;
-			const syncIndicator = this.props.syncStarted ? <SyncIndicator color={themeStyle(themeId).color4} /> : null;
+			const syncIndicator = <SyncIndicator color={themeStyle(themeId).color4} />;
 
 			if (folderPickerOptions && folderPickerOptions.visible) {
 				const hasSelectedNotes = this.props.selectedNoteIds.length > 0;
@@ -707,6 +723,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{searchButtonComp}
 			{deleteButtonComp}
 			{customDeleteButtonComp}
+			{renderReadingButton()}
 			{renderViewToggleButton()}
 		</>;
 

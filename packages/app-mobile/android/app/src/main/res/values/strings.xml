@@ -5,4 +5,5 @@
     <string name="oaklin_shortcut_new_todo">Neue Aufgabe</string>
     <string name="oaklin_shortcut_from_template">Aus Vorlage</string>
     <string name="oaklin_shortcut_map">Karte</string>
+    <string name="oaklin_widget_description">Zuletzt geöffnete Notizen und eine neue Notiz</string>
 </resources>

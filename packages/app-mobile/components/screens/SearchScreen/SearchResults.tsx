@@ -10,6 +10,10 @@ import Note from '@joplin/lib/models/Note';
 import SearchEngine, { ComplexTerm } from '@joplin/lib/services/search/SearchEngine';
 import { ProgressBar } from 'react-native-paper';
 import shim from '@joplin/lib/shim';
+import { useSelector } from 'react-redux';
+import { AppState } from '../../../utils/types';
+import { useFolderColors } from '../../../utils/oaklin/folderColors';
+import EmptyState from '../../oaklin/EmptyState';
 
 interface Props {
 	query: string;
@@ -107,6 +111,10 @@ const SearchResults: React.FC<Props> = props => {
 	// is taking some time.
 	const longRunning = useIsLongRunning(isPending);
 	const progressVisible = longRunning;
+	const themeId = useSelector((state: AppState) => state.settings.theme);
+	const folders = useSelector((state: AppState) => state.folders);
+	const folderColors = useFolderColors(folders);
+	const showEmpty = !!props.query.trim() && !isPending && !notes.length;
 
 	// To have the correct height on web, the progress bar needs to be wrapped:
 	const progressBar = <View aria-hidden={!progressVisible}>
@@ -120,7 +128,8 @@ const SearchResults: React.FC<Props> = props => {
 				data={notes}
 				extraData={highlightedWord}
 				keyExtractor={(item) => item.id}
-				renderItem={event => <NoteItem note={event.item} highlightedWord={highlightedWord} />}
+				renderItem={event => <NoteItem note={event.item} highlightedWord={highlightedWord} stripeColor={folderColors[event.item.parent_id]} />}
+				ListEmptyComponent={showEmpty ? <EmptyState themeId={themeId} variant='search' title='Nichts gefunden' message='Unter diesen Eichen liegt nichts dazu.'/> : null}
 			/>
 		</View>
 	);

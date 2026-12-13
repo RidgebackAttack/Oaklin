@@ -95,13 +95,16 @@ import { loadMasterKeysFromSettings } from '@joplin/lib/services/e2ee/utils';
 import { Theme, ThemeAppearance } from '@joplin/lib/themes/type';
 import ProfileSwitcher from './components/ProfileSwitcher/ProfileSwitcher';
 import { checkSyncHealth } from './utils/oaklin/syncWatcher';
+import { updateRecentNotesWidget } from './utils/oaklin/recentNotes';
 import OaklinMapScreen from './components/screens/oaklin/MapScreen';
 import { isOaklinShortcutUrl, runOaklinShortcut } from './utils/oaklin/shortcuts';
 import AudioMiniPlayer from './components/oaklin/AudioMiniPlayer';
 import LocationPopup from './components/oaklin/LocationPopup';
 import LocationEditor from './components/oaklin/LocationEditor';
 import TemplatePicker from './components/oaklin/TemplatePicker';
+import MoveNoteDialog from './components/oaklin/MoveNoteDialog';
 import OaklinStorageScreen from './components/screens/oaklin/StorageScreen';
+import OaklinCalendarScreen from './components/screens/oaklin/CalendarScreen';
 import ProfileEditor from './components/ProfileSwitcher/ProfileEditor';
 import sensorInfo, { SensorInfo } from './components/biometrics/sensorInfo';
 import { setDispatch } from './services/profiles';
@@ -169,7 +172,10 @@ const generalMiddleware = (store: any) => (next: any) => async (action: any) => 
 	await reduxSharedMiddleware(store, next, action, storeDispatch as any);
 
 	if (action.type === 'NAV_GO') Keyboard.dismiss();
-	if (action.type === 'SYNC_COMPLETED') void checkSyncHealth();
+	if (action.type === 'SYNC_COMPLETED') {
+		void checkSyncHealth();
+		void updateRecentNotesWidget();
+	}
 
 	if (['NOTE_UPDATE_ONE', 'NOTE_DELETE', 'FOLDER_UPDATE_ONE', 'FOLDER_DELETE'].indexOf(action.type) >= 0) {
 		if (!await reg.syncTarget().syncStarted()) void reg.scheduleSync(reg.syncAsYouTypeInterval(), { syncSteps: Synchronizer.partialSyncSteps }, true);
@@ -811,6 +817,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 			DocumentScanner: { screen: DocumentScanner },
 			OaklinMap: { screen: OaklinMapScreen },
 			OaklinStorage: { screen: OaklinStorageScreen },
+			OaklinCalendar: { screen: OaklinCalendarScreen },
 		};
 
 
@@ -847,6 +854,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 							<LocationPopup/>
 							<LocationEditor/>
 							<TemplatePicker/>
+							<MoveNoteDialog/>
 							<SyncWizard/>
 						</SideMenu>
 					</SafeAreaView>

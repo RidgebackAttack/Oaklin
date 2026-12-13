@@ -15,6 +15,8 @@ import net.cozic.joplin.share.SharePackage
 import net.cozic.joplin.ssl.SslPackage
 import net.cozic.joplin.oaklin.PdfThumbnailPackage
 import net.cozic.joplin.oaklin.ScreenPackage
+import net.cozic.joplin.oaklin.WidgetPackage
+import net.cozic.joplin.oaklin.ColorsPackage
 
 class MainApplication : Application(), ReactApplication {
     override val reactHost: ReactHost by lazy {
@@ -28,6 +30,8 @@ class MainApplication : Application(), ReactApplication {
                     add(SystemInformationPackage())
                     add(PdfThumbnailPackage())
                     add(ScreenPackage())
+                    add(WidgetPackage())
+                    add(ColorsPackage())
                 }
             )
     }

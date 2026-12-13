@@ -170,6 +170,24 @@ export default class Resource extends BaseItem {
 		return { total: Number(row?.total ?? 0), downloaded: Number(row?.downloaded ?? 0) };
 	}
 
+	// Oaklin: a downloaded photo from the most recently changed note of the given notebooks, for the notebook banner
+	public static async oaklinBannerImage(folderIds: string[]): Promise<ResourceEntity|null> {
+		if (!folderIds.length) return null;
+		const row = await this.db().selectOne(`
+			SELECT r.id, r.mime, r.file_extension, r.updated_time
+			FROM note_resources nr
+			INNER JOIN notes n ON n.id = nr.note_id
+			INNER JOIN resources r ON r.id = nr.resource_id
+			INNER JOIN resource_local_states rls ON rls.resource_id = r.id
+			WHERE nr.is_associated = 1 AND n.deleted_time = 0 AND n.parent_id IN (${this.escapeIdsForSql(folderIds)})
+				AND r.mime IN ('image/jpeg', 'image/jpg', 'image/png', 'image/webp')
+				AND r.encryption_blob_encrypted = 0 AND rls.fetch_status = ?
+			ORDER BY n.user_updated_time DESC
+			LIMIT 1
+		`, [Resource.FETCH_STATUS_DONE]);
+		return row ?? null;
+	}
+
 	// Oaklin: attachments of the whole profile, and how many of them are on this device
 	public static async oaklinLocalStats() {
 		const row = await this.db().selectOne(`

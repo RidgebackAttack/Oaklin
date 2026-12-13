@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useMemo, useEffect, useCallback, useContext, useState } from 'react';
-import { Easing, Animated, Text, StyleSheet, ScrollView, View } from 'react-native';
+import { Easing, Animated, Text, StyleSheet, ScrollView, View, TouchableOpacity } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import oaklinLogoSvg, { oaklinHillsSvg, oaklinHillsNightSvg, oaklinLogoNightSvg } from './oaklinLogoSvg';
 import { ThemeAppearance } from '@joplin/lib/themes/type';
@@ -31,6 +31,8 @@ import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
 import SidebarIcon from './SidebarIcon';
 import SideMenuItem, { ToggleState } from './SideMenuItem';
 import BottomPanelActions from './BottomPanelActions';
+import ProfileChip from '../oaklin/ProfileChip';
+import { recentNotes, RecentNote } from '../../utils/oaklin/recentNotes';
 import NavService from '@joplin/lib/services/NavService';
 import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
 import { NoteLockPrompts } from '@joplin/lib/services/noteLock/noteLockPrompts';
@@ -55,6 +57,7 @@ interface Props {
 	inboxJopId: string;
 	selectedFolderIds: string[];
 	selectedSmartFilterId: string;
+	recentNoteEntries: unknown[];
 }
 
 const syncIconRotationValue = new Animated.Value(0);
@@ -95,6 +98,16 @@ const useStyles = (themeId: number) => {
 				flex: 0,
 			},
 			sidebarIcon: sidebarIconStyle,
+			recentNote: {
+				paddingLeft: theme.marginLeft + 34,
+				paddingRight: theme.marginRight,
+				paddingVertical: 5,
+			},
+			recentNoteText: {
+				color: theme.color3 ?? theme.colorFaded,
+				fontSize: theme.fontSize - 1,
+				fontFamily: theme.appFontFamily,
+			},
 			divider: {
 				marginTop: theme.marginSmall,
 				marginBottom: theme.marginSmall,
@@ -114,6 +127,18 @@ const SideMenuContentComponent = (props: Props) => {
 		return Folder.shouldShowFolderIcons(props.folders);
 	}, [props.folders]);
 	const styles_ = useStyles(props.themeId);
+	const [recentExpanded, setRecentExpanded] = useState(true);
+	const [recentNotesList, setRecentNotesList] = useState<RecentNote[]>([]);
+
+	useEffect(() => {
+		let cancelled = false;
+		void recentNotes(3).then(notes => {
+			if (!cancelled) setRecentNotesList(notes);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [props.recentNoteEntries, props.folders]);
 
 	useEffect(() => {
 		if (props.syncStarted) {
@@ -535,6 +560,56 @@ const SideMenuContentComponent = (props: Props) => {
 		/>,
 	);
 
+	items.push(
+		<SideMenuItem
+			key='oaklin_calendar'
+			text='Kalender'
+			touchableProps={{
+				onPress: () => {
+					props.dispatch({ type: 'SIDE_MENU_CLOSE' });
+					void NavService.go('OaklinCalendar');
+				},
+			}}
+			depth={0}
+			selected={false}
+			icon={<SidebarIcon icon='ionicon calendar-outline' style={styles_.sidebarIcon} />}
+			themeId={props.themeId}
+			toggleState={ToggleState.Hidden}
+		/>,
+	);
+
+	if (recentNotesList.length) items.push(
+		<SideMenuItem
+			key='oaklin_recent'
+			text='Zuletzt geöffnet'
+			touchableProps={{ onPress: () => setRecentExpanded(expanded => !expanded) }}
+			depth={0}
+			selected={false}
+			icon={<SidebarIcon icon='ionicon time-outline' style={styles_.sidebarIcon} />}
+			themeId={props.themeId}
+			toggleState={recentExpanded ? ToggleState.Expanded : ToggleState.Collapsed}
+			onToggle={() => setRecentExpanded(expanded => !expanded)}
+		/>,
+	);
+
+	if (recentExpanded && recentNotesList.length) {
+		for (const note of recentNotesList) {
+			items.push(
+				<TouchableOpacity
+					key={`oaklin_recent_${note.id}`}
+					style={styles_.recentNote}
+					accessibilityRole='button'
+					onPress={() => {
+						props.dispatch({ type: 'SIDE_MENU_CLOSE' });
+						props.dispatch({ type: 'NAV_GO', routeName: 'Note', noteId: note.id });
+					}}
+				>
+					<Text style={styles_.recentNoteText} numberOfLines={1}>{note.title}</Text>
+				</TouchableOpacity>,
+			);
+		}
+	}
+
 	items.push(makeDivider('divider_all'));
 
 	const folderTree = useMemo(() => {
@@ -561,7 +636,10 @@ const SideMenuContentComponent = (props: Props) => {
 	return (
 		<View style={style}>
 			<View style={{ flex: 1 }}>
-				{theme.sideMenuShowLogo ? <View style={styles_.logo} accessibilityLabel='Oaklin'><SvgXml xml={theme.appearance === ThemeAppearance.Dark ? oaklinLogoNightSvg : oaklinLogoSvg} width='100%' height={56}/></View> : null}
+				{theme.sideMenuShowLogo ? <View style={styles_.logo}>
+					<View accessibilityLabel='Oaklin'><SvgXml xml={theme.appearance === ThemeAppearance.Dark ? oaklinLogoNightSvg : oaklinLogoSvg} width='100%' height={56}/></View>
+					<ProfileChip themeId={props.themeId} profileConfig={props.profileConfig} dispatch={props.dispatch} indent={false}/>
+				</View> : <ProfileChip themeId={props.themeId} profileConfig={props.profileConfig} dispatch={props.dispatch} indent={true}/>}
 				<ScrollView scrollsToTop={false} style={styles_.menu}>
 					{items}
 				</ScrollView>
@@ -596,6 +674,7 @@ export default connect((state: AppState) => {
 		isOnMobileData: state.isOnMobileData,
 		syncOnlyOverWifi: state.settings['sync.mobileWifiOnly'],
 		profileConfig: state.profileConfig,
+		recentNoteEntries: state.settings['oaklin.recentNotes'],
 		inboxJopId: state.settings['sync.10.inboxId'],
 	};
 })(SideMenuContentComponent);

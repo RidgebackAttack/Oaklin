@@ -23,6 +23,9 @@ import { noteIsLockedInShare } from '@joplin/lib/models/utils/readOnly';
 import { SvgXml } from 'react-native-svg';
 import plainTextExcerpt from '../utils/oaklin/plainTextExcerpt';
 import noteAttachments, { NoteAttachments } from '../utils/oaklin/noteAttachments';
+import SwipeableRow, { SwipeAction } from './oaklin/SwipeableRow';
+import { setNotePinned } from '../utils/oaklin/pinnedNotes';
+import { openMoveNote } from '../utils/oaklin/moveNote';
 
 interface Props {
 	dispatch: Dispatch;
@@ -35,6 +38,8 @@ interface Props {
 	pinned?: boolean;
 	tileColumns?: number;
 	folderTitle?: string;
+	stripeColor?: string;
+	swipeActions: boolean;
 }
 
 const pinnedAcornSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 32"><path d="M3 12 C3 6 23 6 23 12 L23 13 L3 13 Z" fill="#6B4423"/><path d="M13 3 L13 7" stroke="#6B4423" stroke-width="2.5" stroke-linecap="round"/><path d="M5 13 L21 13 C21 22 17 29 13 30 C9 29 5 22 5 13 Z" fill="#A86A35"/></svg>';
@@ -350,7 +355,8 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	}, [note.id, note.updated_time, showExcerpt]);
 
 	const tile = !!props.tileColumns;
-	const selectionWrapperStyle = tile ? (isSelected ? styles.tileWrapperSelected : styles.tileWrapper) : (isSelected ? styles.selectionWrapperSelected : styles.selectionWrapper);
+	const baseWrapperStyle = tile ? (isSelected ? styles.tileWrapperSelected : styles.tileWrapper) : (isSelected ? styles.selectionWrapperSelected : styles.selectionWrapper);
+	const selectionWrapperStyle = props.stripeColor ? [baseWrapperStyle, { borderLeftWidth: 6, borderLeftColor: props.stripeColor }] : baseWrapperStyle;
 
 	const noteTitle = Note.displayTitle(note);
 	const highlightedWord = props.highlightedWord;
@@ -389,9 +395,26 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 		accessibilityState: { selected: isSelected },
 		...onLongPressProps,
 	};
+	const rightSwipe: SwipeAction|null = !note.id || note.encryption_applied ? null : isTodo ? {
+		label: checkboxChecked ? '↺ Wieder offen' : '✓ Erledigt',
+		color: '#2f5d43',
+		onAction: () => { void todoCheckbox_change(!checkboxChecked); },
+	} : {
+		label: props.pinned ? '📌 Lösen' : '📌 Anheften',
+		color: '#2f5d43',
+		onAction: () => { void setNotePinned(note.id, !props.pinned); },
+	};
+	const leftSwipe: SwipeAction|null = !note.id || note.encryption_applied ? null : {
+		label: 'Verschieben 📁',
+		color: '#a86a35',
+		onAction: () => openMoveNote({ noteId: note.id, title: noteTitle, currentFolderId: note.parent_id }),
+	};
+	const swipeEnabled = !!props.swipeActions && !tile && !props.noteSelectionEnabled;
+
 	return (
 		<View style={[opacityStyle, tile ? { width: `${100 / props.tileColumns}%` as DimensionValue } : null]}>
 			{!tile && <View style={styles.listItemDivider}/>}
+			<SwipeableRow enabled={swipeEnabled} rightSwipe={rightSwipe} leftSwipe={leftSwipe}>
 			<MultiTouchableOpacity
 				{...pressableProps}
 				containerProps={{
@@ -420,6 +443,7 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 					{listPreview}
 				</View>
 			</MultiTouchableOpacity>
+			</SwipeableRow>
 		</View>
 	);
 });
@@ -429,5 +453,6 @@ export default connect((state: AppState) => {
 		themeId: state.settings.theme,
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
+		swipeActions: state.settings['oaklin.swipeActions'],
 	};
 })(NoteItemComponent);

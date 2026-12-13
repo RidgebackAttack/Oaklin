@@ -1156,6 +1156,48 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			appTypes: [AppType.Mobile],
 		},
 
+		// Oaklin: notes really opened on this device, newest first (sidebar "Zuletzt geöffnet" and the home screen widget)
+		'oaklin.recentNotes': {
+			value: [],
+			type: SettingItemType.Array,
+			public: false,
+			appTypes: [AppType.Mobile],
+		},
+
+		'oaklin.notebookBanner': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			appTypes: [AppType.Mobile],
+			label: () => 'Titelbild über Notizbüchern',
+			description: () => 'Zeigt oben in der Notizliste ein Bild aus dem Notizbuch: das erste Foto seiner Notizen, sonst sein Bild-Symbol.',
+			section: 'appearance',
+			storage: SettingStorage.File,
+			isGlobal: true,
+		},
+
+		'oaklin.swipeActions': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			appTypes: [AppType.Mobile],
+			label: () => 'Wischgesten in der Notizliste',
+			description: () => 'Nach rechts wischen heftet eine Notiz an (eine Aufgabe wird erledigt), nach links wischen verschiebt sie in ein anderes Notizbuch.',
+			section: 'appearance',
+			storage: SettingStorage.File,
+			isGlobal: true,
+		},
+
+		// Oaklin: reading mode of the note viewer: font, size, lineHeight, width
+		'oaklin.reading': {
+			value: {},
+			type: SettingItemType.Object,
+			public: false,
+			appTypes: [AppType.Mobile],
+			storage: SettingStorage.File,
+			isGlobal: true,
+		},
+
 		'oaklin.askForLocation': {
 			value: true,
 			type: SettingItemType.Bool,

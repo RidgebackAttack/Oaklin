@@ -7,9 +7,8 @@ import { _ } from '@joplin/lib/locale';
 import { Dispatch } from 'redux';
 import NavService from '@joplin/lib/services/NavService';
 import { StyleProp } from 'react-native';
-import { useCallback, useContext, useMemo } from 'react';
-import { DialogContext } from '../DialogManager';
-import { switchProfile } from '../../services/profiles';
+import { useCallback } from 'react';
+import useQuickProfileSwitch from '../oaklin/useQuickProfileSwitch';
 
 interface Props {
 	dispatch: Dispatch;
@@ -17,8 +16,6 @@ interface Props {
 	iconStyle: StyleProp<IconStyle>;
 	themeId: number;
 }
-
-const manageChoice = 'oaklin:manageProfiles';
 
 const BottomPanelActions: React.FC<Props> = props => {
 	type SidebarButtonOptions = {
@@ -54,35 +51,7 @@ const BottomPanelActions: React.FC<Props> = props => {
 		void NavService.go('Tags');
 	}, [props.dispatch]);
 
-	const dialogs = useContext(DialogContext);
-	const otherProfiles = useMemo(() => props.profileConfig?.profiles.filter(profile => profile.id !== props.profileConfig.currentProfileId) ?? [], [props.profileConfig]);
-
-	const manageProfiles = useCallback(() => {
-		props.dispatch({ type: 'SIDE_MENU_CLOSE' });
-		void NavService.go('ProfileSwitcher');
-	}, [props.dispatch]);
-
-	const switchTo = useCallback(async (profileId: string) => {
-		try {
-			await switchProfile(profileId);
-		} catch (error) {
-			dialogs.prompt(_('Error'), _('Could not switch profile: %s', error.message));
-		}
-	}, [dialogs]);
-
-	// Oaklin: with one other profile the button switches straight to it, with more a short list opens
-	const switchProfileButton_press = useCallback(async () => {
-		if (otherProfiles.length === 1) {
-			await switchTo(otherProfiles[0].id);
-			return;
-		}
-		const choice = await dialogs.showMenu('Profil wechseln', [
-			...otherProfiles.map(profile => ({ text: profile.name, id: profile.id })),
-			{ text: 'Profile verwalten …', id: manageChoice },
-		]);
-		if (choice === manageChoice) manageProfiles();
-		else await switchTo(choice);
-	}, [otherProfiles, dialogs, switchTo, manageProfiles]);
+	const { otherProfiles, quickSwitch, manageProfiles } = useQuickProfileSwitch(props.profileConfig, props.dispatch);
 
 	const configButton_press = useCallback(() => {
 		props.dispatch({ type: 'SIDE_MENU_CLOSE' });
@@ -101,7 +70,7 @@ const BottomPanelActions: React.FC<Props> = props => {
 
 	if (props.profileConfig && props.profileConfig.profiles.length > 1) {
 		const title = otherProfiles.length === 1 ? `Zu „${otherProfiles[0].name}“ wechseln` : _('Switch profile');
-		items.push(renderSidebarButton('switchProfile_button', title, 'people-circle-outline', { onPress: () => { void switchProfileButton_press(); }, onLongPress: manageProfiles }));
+		items.push(renderSidebarButton('switchProfile_button', title, 'people-circle-outline', { onPress: () => { void quickSwitch(); }, onLongPress: manageProfiles }));
 	}
 
 	items.push(renderSidebarButton('config_button', _('Configuration'), 'settings-outline', { onPress: configButton_press }));

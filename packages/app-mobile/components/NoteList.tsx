@@ -15,6 +15,10 @@ import NoteItem from './NoteItem';
 import { themeStyle } from './global-style';
 import { onPinnedNotesChanged, pinnedNoteIds } from '../utils/oaklin/pinnedNotes';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
+import { getTrashFolderId } from '@joplin/lib/services/trash';
+import { useFolderColors } from '../utils/oaklin/folderColors';
+import NotebookBanner from './oaklin/NotebookBanner';
+import EmptyState from './oaklin/EmptyState';
 
 interface NoteListProps {
 	themeId: number;
@@ -27,6 +31,8 @@ interface NoteListProps {
 	notesParentType: string;
 	selectedSmartFilterId: string|null;
 	layout: string;
+	bannerEnabled: boolean;
+	folderColors: Record<string, string>;
 }
 
 class NoteListComponent extends Component<NoteListProps> {
@@ -132,6 +138,13 @@ class NoteListComponent extends Component<NoteListProps> {
 		}
 	}
 
+	private banner_() {
+		if (!this.props.bannerEnabled || this.props.notesParentType !== 'Folder' || !this.props.selectedFolderId) return null;
+		const folder = this.props.folders.find(f => f.id === this.props.selectedFolderId);
+		if (!folder) return null;
+		return <NotebookBanner themeId={this.props.themeId} folder={folder} folders={this.props.folders} noteCount={this.props.items.length}/>;
+	}
+
 	public render() {
 		// `enableEmptySections` is to fix this warning: https://github.com/FaridSafi/react-native-gifted-listview/issues/39
 
@@ -152,7 +165,9 @@ class NoteListComponent extends Component<NoteListProps> {
 					pinned={this.pinnedIds_.has(item.id)}
 					tileColumns={tiles ? columns : undefined}
 					folderTitle={folderTitles?.get(item.parent_id)}
+					stripeColor={this.props.folderColors[item.parent_id]}
 				/>}
+				ListHeaderComponent={this.banner_()}
 				extraData={this.pinnedIds_}
 				keyExtractor={item => item.id}
 				style={theme.oaklinMaterial3 || tiles ? { backgroundColor: theme.oddBackgroundColor } : undefined}
@@ -168,14 +183,24 @@ class NoteListComponent extends Component<NoteListProps> {
 					</View>
 				);
 			} else {
-				return <Text style={this.styles().noItemMessage}>
-					{getEmptyFolderMessage(this.props.folders, this.props.selectedFolderId)}
-				</Text>;
+				const inNotebook = this.props.notesParentType === 'Folder' && this.props.selectedFolderId !== getTrashFolderId();
+				const message = inNotebook
+					? 'Dieses Notizbuch ist leer. Tippe auf +, um die erste Notiz zu pflanzen – oder nimm eine Vorlage.'
+					: getEmptyFolderMessage(this.props.folders, this.props.selectedFolderId);
+				return <View>
+					{this.banner_()}
+					<EmptyState themeId={this.props.themeId} title='Hier wächst noch nichts' message={message}/>
+				</View>;
 			}
 		}
 	}
 }
 
+
+const NoteListWithColors = (props: Omit<NoteListProps, 'folderColors'>) => {
+	const folderColors = useFolderColors(props.folders);
+	return <NoteListComponent {...props} folderColors={folderColors}/>;
+};
 
 const NoteList = connect((state: AppState) => {
 	return {
@@ -188,7 +213,8 @@ const NoteList = connect((state: AppState) => {
 		notesParentType: state.notesParentType,
 		selectedSmartFilterId: state.selectedSmartFilterId,
 		layout: state.settings['oaklin.noteListLayout'],
+		bannerEnabled: state.settings['oaklin.notebookBanner'],
 	};
-})(NoteListComponent);
+})(NoteListWithColors);
 
 export default NoteList;

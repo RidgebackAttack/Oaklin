@@ -429,6 +429,15 @@ export default class Note extends BaseItem {
 		`);
 	}
 
+	// Oaklin: notes created or changed in a time range, for the calendar
+	public static async oaklinNotesInRange(field: 'user_created_time'|'user_updated_time', from: number, to: number): Promise<(NoteEntity & { oaklin_time: number })[]> {
+		return this.db().selectAll(`
+			SELECT id, title, parent_id, is_todo, todo_completed, ${field} AS oaklin_time FROM notes
+			WHERE deleted_time = 0 AND is_conflict = 0 AND ${field} >= ? AND ${field} < ?
+			ORDER BY ${field} ASC
+		`, [from, to]);
+	}
+
 	// Oaklin: templates as used by the "Templates" plugin: notes tagged "template" or in a notebook "Templates"
 	public static async oaklinTemplates(): Promise<NoteEntity[]> {
 		return this.db().selectAll(`

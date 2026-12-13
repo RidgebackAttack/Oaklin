@@ -105,6 +105,8 @@ import { pinnedNoteIds, setNotePinned } from '../../../utils/oaklin/pinnedNotes'
 import { hasLocation, openLocationEditor } from '../../../utils/oaklin/locationEditor';
 import { noteAudioResources, playAudioResource } from '../../../utils/oaklin/audioPlayer';
 import { effectiveAttachmentMode, recordNoteOpened } from '../../../utils/oaklin/attachmentModes';
+import { recordRecentNote } from '../../../utils/oaklin/recentNotes';
+import ReadingPanel from '../../oaklin/ReadingPanel';
 
 const emptyArray: never[] = [];
 
@@ -155,6 +157,7 @@ interface ComponentProps extends Props {
 }
 
 interface State {
+	readingPanelShown?: boolean;
 	note: NoteEntity;
 	mode: NoteViewerMode;
 	readOnly: boolean;
@@ -783,7 +786,10 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			});
 
 			// Handle automatic resource downloading
-			if (this.state.note?.id) recordNoteOpened(this.state.note.id);
+			if (this.state.note?.id) {
+				recordNoteOpened(this.state.note.id);
+				recordRecentNote(this.state.note.id);
+			}
 			if (this.state.note?.body) {
 				const note = this.state.note;
 				void (async () => {
@@ -2407,6 +2413,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			onRedoButtonPress={this.screenHeader_redoButtonPress}
 			viewToggleButtonMode={viewEditToggleMode}
 			onViewTogglePress={this.toggleVisiblePanes}
+			onReadingButtonPress={this.state.mode === 'view' ? () => this.setState(state => ({ readingPanelShown: !state.readingPanelShown })) : undefined}
 			title={getDisplayParentTitle(this.state.note, this.state.folder)}
 		/>;
 
@@ -2417,6 +2424,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				{!increaseSpaceForEditor && titleComp}
 				{lockedInShareBanner}
 				{bodyComponent}
+				{this.state.readingPanelShown && this.state.mode === 'view' && <ReadingPanel onClose={() => this.setState({ readingPanelShown: false })}/>}
 				{renderVoiceTypingDialogs()}
 
 				<SelectDateTimeDialog themeId={this.props.themeId} shown={this.state.alarmDialogShown} date={dueDate} onAccept={this.onAlarmDialogAccept} onReject={this.onAlarmDialogReject} />

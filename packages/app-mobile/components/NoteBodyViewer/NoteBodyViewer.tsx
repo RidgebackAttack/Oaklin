@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import useOnMessage, { HandleMessageCallback, OnMarkForDownloadCallback } from './hooks/useOnMessage';
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useEffect, useMemo } from 'react';
 import { View, ViewStyle } from 'react-native';
 import ExtendedWebView from '../ExtendedWebView';
 import { WebViewControl } from '../ExtendedWebView/types';
@@ -12,6 +12,7 @@ import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { MarkupLanguage } from '@joplin/renderer';
 import shim from '@joplin/lib/shim';
 import { pdfPreview } from '../../utils/oaklin/pdfPreview';
+import { ReadingOptions, readingCssInjection } from '../../utils/oaklin/readingMode';
 import CommandService from '@joplin/lib/services/CommandService';
 import { AppState } from '../../utils/types';
 import { connect } from 'react-redux';
@@ -39,6 +40,7 @@ interface Props {
 	onLoadEnd?: ()=> void;
 	pluginStates: PluginStates;
 	showNoteLinkIcon: boolean;
+	reading: ReadingOptions;
 }
 
 const onJoplinLinkClick = async (message: string) => {
@@ -105,6 +107,14 @@ function NoteBodyViewer(props: Props) {
 		showNoteLinkIcon: props.showNoteLinkIcon,
 	});
 
+	const readingScript = useMemo(() => readingCssInjection(props.reading), [props.reading]);
+	const injectReading = useCallback(() => {
+		webviewRef.current?.injectJS(readingScript);
+	}, [readingScript]);
+	useEffect(() => {
+		injectReading();
+	}, [injectReading]);
+
 	const loadStartRef = useRef(Date.now());
 	const onLoadStart = useCallback(() => {
 		loadStartRef.current = Date.now();
@@ -112,8 +122,9 @@ function NoteBodyViewer(props: Props) {
 	const onLoadEnd = useCallback(() => {
 		perfLogger.info(`[perf] WebView onLoadEnd fired ${Date.now() - loadStartRef.current} ms after load start`);
 		webViewEventHandlers.onLoadEnd();
+		injectReading();
 		if (props.onLoadEnd) props.onLoadEnd();
-	}, [props.onLoadEnd, webViewEventHandlers]);
+	}, [props.onLoadEnd, webViewEventHandlers, injectReading]);
 
 	const { html, js } = useSource(pageSetup, props.themeId);
 
@@ -141,4 +152,5 @@ export default connect((state: AppState) => ({
 	fontSize: state.settings['style.viewer.fontSize'],
 	pluginStates: state.pluginService.plugins,
 	showNoteLinkIcon: state.settings['notes.showNoteLinkIcon'],
+	reading: state.settings['oaklin.reading'],
 }))(NoteBodyViewer);

@@ -148,6 +148,16 @@
 			<!-- /EXTERNAL LINK -->
 		</activity>
 
+		<receiver
+			android:name="net.cozic.joplin.oaklin.RecentNotesWidget"
+			android:label="Oaklin – zuletzt geöffnet"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data android:name="android.appwidget.provider" android:resource="@xml/oaklin_widget_info" />
+		</receiver>
+
 	</application>
 
 </manifest>

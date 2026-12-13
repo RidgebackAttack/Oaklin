@@ -93,6 +93,18 @@ const addStyle = () => {
 		.oaklin-pdf .textLayer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0.25; line-height: 1; }
 		.oaklin-pdf .textLayer span, .oaklin-pdf .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
 		.oaklin-pdf .textLayer ::selection { background: rgb(0, 100, 255); }
+		.oaklin-pdf .textLayer.searching { opacity: 1; }
+		.oaklin-pdf .textLayer mark { background: rgba(242, 196, 107, 0.55); color: transparent; border-radius: 2px; }
+		.oaklin-pdf .textLayer mark.current { background: rgba(168, 106, 53, 0.6); }
+		.oaklin-pdf-search { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+		.oaklin-pdf-search[hidden] { display: none; }
+		.oaklin-pdf-search input { flex: 1; min-width: 0; height: 32px; border-radius: 16px; border: 1.5px solid currentColor; padding: 0 12px;
+			background: transparent; color: inherit; font-size: 1em; }
+		.oaklin-pdf-search button { border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; border-radius: 16px;
+			min-width: 36px; height: 32px; font-size: 1em; }
+		.oaklin-pdf-search button:disabled { opacity: .35; }
+		.oaklin-pdf-search .oaklin-pdf-count { white-space: nowrap; font-size: 0.9em; opacity: .8; }
+		.oaklin-pdf-bar button.active { background: rgba(128,128,128,.25); }
 	`;
 	document.head.appendChild(style);
 };
@@ -127,15 +139,29 @@ const createViewer = (link: HTMLAnchorElement, data: PdfPreviewData) => {
 	const next = button('›', 'Nächste Seite');
 	const zoomOut = button('−', 'Verkleinern');
 	const zoomIn = button('+', 'Vergrößern');
+	const searchToggle = button('🔍', 'Im PDF suchen');
 	const open = button('Öffnen', 'Im PDF-Programm öffnen');
-	bar.append(previous, label, next, zoomOut, zoomIn, open);
+	bar.append(previous, label, next, zoomOut, zoomIn, searchToggle, open);
+
+	const searchRow = document.createElement('div');
+	searchRow.className = 'oaklin-pdf-search';
+	searchRow.hidden = true;
+	const searchInput = document.createElement('input');
+	searchInput.type = 'search';
+	searchInput.placeholder = 'Suchen …';
+	searchInput.setAttribute('aria-label', 'Im PDF suchen');
+	const searchCount = document.createElement('span');
+	searchCount.className = 'oaklin-pdf-count';
+	const searchPrevious = button('▲', 'Vorheriger Treffer');
+	const searchNext = button('▼', 'Nächster Treffer');
+	searchRow.append(searchInput, searchCount, searchPrevious, searchNext);
 
 	const toggle = document.createElement('button');
 	toggle.type = 'button';
 	toggle.className = 'oaklin-pdf-toggle';
 	const body = document.createElement('div');
 	body.className = 'oaklin-pdf-body';
-	body.append(pageBox, bar);
+	body.append(pageBox, bar, searchRow);
 	root.append(toggle, body);
 	link.insertAdjacentElement('afterend', root);
 
@@ -155,6 +181,10 @@ const createViewer = (link: HTMLAnchorElement, data: PdfPreviewData) => {
 	let pdf: PdfDocument|null = null;
 	let loading: Promise<PdfDocument|null>|null = null;
 	let renderId = 0;
+	let query = '';
+	let matches: { page: number; index: number }[] = [];
+	let matchIndex = -1;
+	let pageTexts: string[][]|null = null;
 
 	const updateBar = () => {
 		label.textContent = `Seite ${pageNumber} / ${pageCount}`;
@@ -229,11 +259,133 @@ const createViewer = (link: HTMLAnchorElement, data: PdfPreviewData) => {
 		try {
 			const textContent = await page.getTextContent();
 			const lib = await loadPdfJs();
-			await lib.renderTextLayer({ textContent, container: textLayer, viewport, textDivs: [] }).promise;
+			const textDivs: HTMLElement[] = [];
+			await lib.renderTextLayer({ textContent, container: textLayer, viewport, textDivs }).promise;
+			if (id === renderId) highlight(textLayer, textDivs);
 		} catch {
 			// Selecting text is optional
 		}
 	};
+
+	const occurrences = (text: string) => {
+		if (!query) return 0;
+		let count = 0;
+		let position = text.toLowerCase().indexOf(query);
+		while (position >= 0) {
+			count++;
+			position = text.toLowerCase().indexOf(query, position + query.length);
+		}
+		return count;
+	};
+
+	const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+	const highlight = (textLayer: HTMLElement, textDivs: HTMLElement[]) => {
+		textLayer.classList.toggle('searching', !!query);
+		if (!query) return;
+		const current = matches[matchIndex];
+		let counter = 0;
+		let currentMark: HTMLElement|null = null;
+		for (const div of textDivs) {
+			const text = div.textContent ?? '';
+			if (!occurrences(text)) continue;
+			const lower = text.toLowerCase();
+			let html = '';
+			let last = 0;
+			let position = lower.indexOf(query);
+			while (position >= 0) {
+				const isCurrent = !!current && current.page === pageNumber && current.index === counter;
+				html += `${escapeHtml(text.slice(last, position))}<mark${isCurrent ? ' class="current"' : ''}>${escapeHtml(text.slice(position, position + query.length))}</mark>`;
+				last = position + query.length;
+				counter++;
+				position = lower.indexOf(query, last);
+			}
+			div.innerHTML = html + escapeHtml(text.slice(last));
+			currentMark = currentMark ?? div.querySelector<HTMLElement>('mark.current');
+		}
+		currentMark?.scrollIntoView({ block: 'center', inline: 'center' });
+	};
+
+	const updateSearchBar = () => {
+		searchPrevious.disabled = matches.length < 2;
+		searchNext.disabled = matches.length < 2;
+		if (!query) searchCount.textContent = '';
+		else if (pageTexts && pageTexts.every(items => !items.join('').trim())) searchCount.textContent = 'kein Text (Scan)';
+		else searchCount.textContent = matches.length ? `${matchIndex + 1} von ${matches.length}` : 'keine Treffer';
+	};
+
+	const loadPageTexts = async (documentToSearch: PdfDocument) => {
+		if (pageTexts) return pageTexts;
+		const texts: string[][] = [];
+		for (let i = 1; i <= documentToSearch.numPages; i++) {
+			const content = await (await documentToSearch.getPage(i)).getTextContent() as { items: { str?: string }[] };
+			texts.push(content.items.map(item => item.str ?? ''));
+		}
+		pageTexts = texts;
+		return texts;
+	};
+
+	const showMatch = (index: number) => {
+		if (!matches.length) {
+			matchIndex = -1;
+			updateSearchBar();
+			void renderPage();
+			return;
+		}
+		matchIndex = (index + matches.length) % matches.length;
+		pageNumber = matches[matchIndex].page;
+		updateBar();
+		updateSearchBar();
+		void renderPage();
+	};
+
+	const runSearch = async () => {
+		const documentToSearch = await loadDocument();
+		if (!documentToSearch) return;
+		const texts = await loadPageTexts(documentToSearch);
+		query = searchInput.value.trim().toLowerCase();
+		matches = [];
+		if (query.length >= 2) {
+			texts.forEach((items, pageIndex) => {
+				let index = 0;
+				for (const item of items) {
+					const count = occurrences(item);
+					for (let i = 0; i < count; i++) matches.push({ page: pageIndex + 1, index: index++ });
+				}
+			});
+		} else {
+			query = '';
+		}
+		const firstOnOrAfter = matches.findIndex(match => match.page >= pageNumber);
+		showMatch(firstOnOrAfter >= 0 ? firstOnOrAfter : 0);
+	};
+
+	let searchTimer: ReturnType<typeof setTimeout>|null = null;
+	searchInput.addEventListener('input', () => {
+		if (searchTimer) clearTimeout(searchTimer);
+		searchTimer = setTimeout(() => { void runSearch(); }, 350);
+	});
+	searchInput.addEventListener('keydown', event => {
+		if (event.key === 'Enter') showMatch(matchIndex + 1);
+	});
+	searchNext.addEventListener('click', () => showMatch(matchIndex + 1));
+	searchPrevious.addEventListener('click', () => showMatch(matchIndex - 1));
+	searchToggle.addEventListener('click', () => {
+		searchRow.hidden = !searchRow.hidden;
+		searchToggle.classList.toggle('active', !searchRow.hidden);
+		if (!searchRow.hidden) {
+			searchInput.focus();
+			void loadDocument();
+		} else if (query) {
+			searchInput.value = '';
+			query = '';
+			matches = [];
+			matchIndex = -1;
+			updateSearchBar();
+			void renderPage();
+		}
+	});
+	updateSearchBar();
 
 	const goTo = (target: number) => {
 		pageNumber = Math.max(1, Math.min(pageCount, target));
