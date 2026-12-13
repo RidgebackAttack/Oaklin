@@ -96,6 +96,7 @@ import { Theme, ThemeAppearance } from '@joplin/lib/themes/type';
 import ProfileSwitcher from './components/ProfileSwitcher/ProfileSwitcher';
 import { checkSyncHealth } from './utils/oaklin/syncWatcher';
 import OaklinMapScreen from './components/screens/oaklin/MapScreen';
+import { isOaklinShortcutUrl, runOaklinShortcut } from './utils/oaklin/shortcuts';
 import AudioMiniPlayer from './components/oaklin/AudioMiniPlayer';
 import LocationPopup from './components/oaklin/LocationPopup';
 import LocationEditor from './components/oaklin/LocationEditor';
@@ -382,7 +383,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 			if (event.url === (ShareExtension.shareURL as unknown as string) && this.props.biometricsDone) {
 				logger.info('Sharing: handleOpenURL_: Processing share data');
 				void this.handleShareData();
-			} else if (isCallbackUrl(event.url)) {
+			} else if (isCallbackUrl(event.url) || isOaklinShortcutUrl(event.url)) {
 				logger.info('received callback url: ', event.url);
 				this.callbackUrl = event.url;
 				if (this.props.biometricsDone) {
@@ -474,7 +475,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 			// We only save the URL here since we want to show the content only
 			// after biometrics check is passed or known disabled.
 			const url = await Linking.getInitialURL();
-			if (url && isCallbackUrl(url)) {
+			if (url && (isCallbackUrl(url) || isOaklinShortcutUrl(url))) {
 				logger.info('received initial callback url: ', url);
 				this.callbackUrl = url;
 			}
@@ -671,6 +672,12 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 		const url = this.callbackUrl;
 		this.callbackUrl = null;
 		if (url === null) {
+			return;
+		}
+
+		if (isOaklinShortcutUrl(url)) {
+			this.props.dispatch({ type: 'SIDE_MENU_CLOSE' });
+			await runOaklinShortcut(url);
 			return;
 		}
 

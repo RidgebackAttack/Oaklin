@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+	<shortcut
+		android:shortcutId="new_note"
+		android:enabled="true"
+		android:icon="@drawable/oaklin_shortcut_note"
+		android:shortcutShortLabel="@string/oaklin_shortcut_new_note">
+		<intent
+			android:action="android.intent.action.VIEW"
+			android:targetPackage="de.oaktrail.oaklin"
+			android:targetClass="net.cozic.joplin.MainActivity"
+			android:data="joplin://oaklin/new-note" />
+	</shortcut>
+	<shortcut
+		android:shortcutId="new_todo"
+		android:enabled="true"
+		android:icon="@drawable/oaklin_shortcut_todo"
+		android:shortcutShortLabel="@string/oaklin_shortcut_new_todo">
+		<intent
+			android:action="android.intent.action.VIEW"
+			android:targetPackage="de.oaktrail.oaklin"
+			android:targetClass="net.cozic.joplin.MainActivity"
+			android:data="joplin://oaklin/new-todo" />
+	</shortcut>
+	<shortcut
+		android:shortcutId="from_template"
+		android:enabled="true"
+		android:icon="@drawable/oaklin_shortcut_template"
+		android:shortcutShortLabel="@string/oaklin_shortcut_from_template">
+		<intent
+			android:action="android.intent.action.VIEW"
+			android:targetPackage="de.oaktrail.oaklin"
+			android:targetClass="net.cozic.joplin.MainActivity"
+			android:data="joplin://oaklin/from-template" />
+	</shortcut>
+	<shortcut
+		android:shortcutId="map"
+		android:enabled="true"
+		android:icon="@drawable/oaklin_shortcut_map"
+		android:shortcutShortLabel="@string/oaklin_shortcut_map">
+		<intent
+			android:action="android.intent.action.VIEW"
+			android:targetPackage="de.oaktrail.oaklin"
+			android:targetClass="net.cozic.joplin.MainActivity"
+			android:data="joplin://oaklin/map" />
+	</shortcut>
+</shortcuts>

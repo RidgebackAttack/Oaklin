@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">Oaklin</string>
     <string name="default_notification_channel_id">net.cozic.joplin.notification</string>
+    <string name="oaklin_shortcut_new_note">Neue Notiz</string>
+    <string name="oaklin_shortcut_new_todo">Neue Aufgabe</string>
+    <string name="oaklin_shortcut_from_template">Aus Vorlage</string>
+    <string name="oaklin_shortcut_map">Karte</string>
 </resources>
