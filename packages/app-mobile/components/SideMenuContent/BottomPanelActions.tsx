@@ -8,7 +8,6 @@ import { Dispatch } from 'redux';
 import NavService from '@joplin/lib/services/NavService';
 import { StyleProp } from 'react-native';
 import { useCallback } from 'react';
-import useQuickProfileSwitch from '../oaklin/useQuickProfileSwitch';
 
 interface Props {
 	dispatch: Dispatch;
@@ -51,8 +50,6 @@ const BottomPanelActions: React.FC<Props> = props => {
 		void NavService.go('Tags');
 	}, [props.dispatch]);
 
-	const { otherProfiles, quickSwitch, manageProfiles } = useQuickProfileSwitch(props.profileConfig, props.dispatch);
-
 	const configButton_press = useCallback(() => {
 		props.dispatch({ type: 'SIDE_MENU_CLOSE' });
 		void NavService.go('Config');
@@ -67,11 +64,6 @@ const BottomPanelActions: React.FC<Props> = props => {
 
 	items.push(renderSidebarButton('newFolder_button', _('New Notebook'), 'folder-open-outline', { onPress: newFolderButton_press }));
 	items.push(renderSidebarButton('tag_button', _('Tags'), 'pricetag-outline', { onPress: tagButton_press }));
-
-	if (props.profileConfig && props.profileConfig.profiles.length > 1) {
-		const title = otherProfiles.length === 1 ? `Zu „${otherProfiles[0].name}“ wechseln` : _('Switch profile');
-		items.push(renderSidebarButton('switchProfile_button', title, 'people-circle-outline', { onPress: () => { void quickSwitch(); }, onLongPress: manageProfiles }));
-	}
 
 	items.push(renderSidebarButton('config_button', _('Configuration'), 'settings-outline', { onPress: configButton_press }));
 
