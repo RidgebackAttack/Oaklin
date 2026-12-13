@@ -11,6 +11,7 @@ import IconButton from '../IconButton';
 import { SearchState } from '@joplin/editor/types';
 import { SearchControl } from './types';
 import BackButtonService from '../../services/BackButtonService';
+import Setting from '@joplin/lib/models/Setting';
 
 const buttonSize = 48;
 
@@ -106,12 +107,21 @@ const useStyles = (theme: Theme) => {
 
 		return StyleSheet.create({
 			button: buttonStyle,
+			// Oaklin: toggles show clearly whether they are on
 			toggleButton: {
 				...buttonStyle,
+				borderWidth: 1,
+				borderColor: theme.dividerColor,
+				borderRadius: 10,
+				margin: 2,
 			},
 			toggleButtonActive: {
 				...buttonStyle,
-				backgroundColor: theme.backgroundColor3,
+				borderWidth: 1,
+				borderColor: theme.color4,
+				borderRadius: 10,
+				margin: 2,
+				backgroundColor: theme.color4,
 			},
 			input: {
 				flexBasis: 0,
@@ -125,7 +135,13 @@ const useStyles = (theme: Theme) => {
 			buttonText: buttonTextStyle,
 			activeButtonText: {
 				...buttonTextStyle,
-				color: theme.color4,
+				color: theme.backgroundColor4,
+			},
+			hint: {
+				color: theme.colorFaded,
+				fontSize: 13,
+				paddingHorizontal: 8,
+				paddingBottom: 4,
 			},
 			text: {
 				color: theme.color,
@@ -162,6 +178,14 @@ export const SearchPanel = (props: SearchPanelProps) => {
 		const newState = { ...state, ...changedData };
 		control.setSearchState(newState);
 	};
+
+	// Oaklin: the case sensitivity chosen last time applies when the search opens again
+	useEffect(() => {
+		if (!state.dialogVisible) return;
+		const remembered = !!Setting.value('oaklin.searchCaseSensitive');
+		if (state.caseSensitive !== remembered) control.setSearchState({ ...state, caseSensitive: remembered });
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- only when the search opens
+	}, [state.dialogVisible]);
 
 	// Creates a TextInput with the given parameters
 	const createInput = (
@@ -335,6 +359,7 @@ export const SearchPanel = (props: SearchPanelProps) => {
 				updateSearchState({
 					caseSensitive: !state.caseSensitive,
 				});
+				Setting.setValue('oaklin.searchCaseSensitive', !state.caseSensitive);
 			}}
 			active={state.caseSensitive}
 			title={_('Case sensitive')}
@@ -367,6 +392,7 @@ export const SearchPanel = (props: SearchPanelProps) => {
 				{ replaceButton }
 				{ replaceAllButton }
 			</View>
+			{state.caseSensitive ? <Text style={styles.hint}>Groß-/Kleinschreibung wird beachtet</Text> : null}
 		</View>
 	);
 

@@ -1188,6 +1188,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			isGlobal: true,
 		},
 
+		'oaklin.searchCaseSensitive': {
+			value: false,
+			type: SettingItemType.Bool,
+			public: false,
+			appTypes: [AppType.Mobile],
+			storage: SettingStorage.File,
+			isGlobal: true,
+		},
+
 		// Oaklin: reading mode of the note viewer: font, size, lineHeight, width
 		'oaklin.reading': {
 			value: {},
